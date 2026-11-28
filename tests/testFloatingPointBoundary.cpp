@@ -22,6 +22,7 @@
 
 #include "unittest.h"
 #include "utilities.h"
+#include "utilitiesT2S.h"
 
 #include <tests/_testSupportedConfig.h>
 
@@ -116,7 +117,7 @@ inline void conversionFP_S2T_C_THROW_ERROR(const std::string& vStr, const T& exp
   } else {
 #if MACOS_APPLECLANG == 0
     ExpectException(ConvertFromStr<T COMMA CONV_PROCESS COMMA Str2TnErrorHandler::THROW_ERROR>::ToVal(vStr), std::out_of_range);
-#else
+#else   //   MACOS_APPLECLANG == 1
     if constexpr ( CONV_PROCESS == Str2TnConversionProcess::STRINGSTREAM )
     {
       ExpectException(ConvertFromStr<T COMMA CONV_PROCESS COMMA Str2TnErrorHandler::THROW_ERROR>::ToVal(vStr), std::invalid_argument);
@@ -279,14 +280,15 @@ template <c_floating_point T, size_t IDX_CONV_PROCESS, typename V>
 void conversionFP_T2S_iC(const V& val, const std::string& vStr,
                          const std::string& filePath, int lineNo)
 {
-  if constexpr ( IDX_CONV_PROCESS < DefaultTn2Str<T>::validConversionProcesses().size() )
-  {
-    //std::string vStr{"nan"};
-    constexpr Tn2StrConversionProcess CONV_PROCESS =
-	        DefaultTn2Str<T>::validConversionProcesses()[IDX_CONV_PROCESS];
-    std::string sVal = ConvertFromVal<V , CONV_PROCESS>::ToStr(val);
-    unittest::ExpectEqual2(std::string, sVal, vStr);
+  constexpr Tn2StrConversionProcess CONV_PROCESS =
+        DefaultTn2Str<T>::validConversionProcesses()[IDX_CONV_PROCESS];
+  std::string expVal = ConvertFromVal<V , CONV_PROCESS>::ToStr(val);
+  //unittest::ExpectEqual2(std::string, expVal, vStr);
+  unittest::ExpectT2SEqivalance(T, expVal, vStr);
+  
 
+  if constexpr ( (IDX_CONV_PROCESS+1) < DefaultTn2Str<T>::validConversionProcesses().size() )
+  {
     conversionFP_T2S_iC  <T, (IDX_CONV_PROCESS+1), V >(val, vStr, filePath, lineNo);
   }
 }
@@ -302,6 +304,25 @@ void conversionFP_BoundaryCheck_T2S(const V& val, const std::string& vStr,
   std::cout << std::endl;
   conversionFP_T2S_iC<T, 0, V >(val, vStr, filePath, lineNo);
 }
+
+template <c_floating_point T >
+void test_T2S_floatingPointBoundry(const T val, std::string expStr,
+                                   const std::string& filePath, int lineNo )
+{
+  if constexpr (std::is_same_v<T, float>)
+  {
+    popLastChar(expStr, 'F');
+  } else if constexpr (std::is_same_v<T, double>)
+  {
+    removeDoublePrefix(expStr);
+  } else if constexpr (std::is_same_v<T, long double>)
+  {
+    popLastChar(expStr, 'L');
+  }
+
+  conversionFP_BoundaryCheck_T2S< T >
+                                (val, expStr, filePath, lineNo);
+};
 
 
 
@@ -357,85 +378,40 @@ int main()
     //          std::numeric_limits<T>::min(), T(0)),
 
 
-/*
-    conversionFP_BoundaryCheck_S2T<float>      ("+inf",  std::numeric_limits<float>::infinity(),       __FILE__, __LINE__);
-    conversionFP_BoundaryCheck_S2T<double>     ("+inf",  std::numeric_limits<double>::infinity(),      __FILE__, __LINE__);
-    conversionFP_BoundaryCheck_S2T<long double>("+inf",  std::numeric_limits<long double>::infinity(), __FILE__, __LINE__);
+    std::cout << "testFloatingPointBoundary : T2S : +ve and -ve zero's" << std::endl;
+    conversionFP_BoundaryCheck_T2S<float>      (0.0F, "0",  __FILE__, __LINE__);
+    conversionFP_BoundaryCheck_T2S<double>     (0.0 , "0",  __FILE__, __LINE__);
+    conversionFP_BoundaryCheck_T2S<long double>(0.0L, "0",  __FILE__, __LINE__);
 
-    conversionFP_BoundaryCheck_S2T<float>      ("-inf",  -std::numeric_limits<float>::infinity(),       __FILE__, __LINE__);
-    conversionFP_BoundaryCheck_S2T<double>     ("-inf",  -std::numeric_limits<double>::infinity(),      __FILE__, __LINE__);
-    conversionFP_BoundaryCheck_S2T<long double>("-inf",  -std::numeric_limits<long double>::infinity(), __FILE__, __LINE__);
+    conversionFP_BoundaryCheck_T2S<float>      (-0.0F, "-0",  __FILE__, __LINE__);
+    conversionFP_BoundaryCheck_T2S<double>     (-0.0 , "-0",  __FILE__, __LINE__);
+    conversionFP_BoundaryCheck_T2S<long double>(-0.0L, "-0",  __FILE__, __LINE__);
 
-    conversionFP_BoundaryCheck_S2T<float>      ("infinity",  std::numeric_limits<float>::infinity(),       __FILE__, __LINE__);
-    conversionFP_BoundaryCheck_S2T<double>     ("infinity",  std::numeric_limits<double>::infinity(),      __FILE__, __LINE__);
-    conversionFP_BoundaryCheck_S2T<long double>("infinity",  std::numeric_limits<long double>::infinity(), __FILE__, __LINE__);
+    std::cout << std::endl << "testFloatingPointBoundary :: T2S :: std::numeric_limits<T>::min()" << std::endl;
+    test_T2S_floatingPointBoundry<float      > (std::numeric_limits<float>::min(),       STRINGIFY(FLT_MIN),   __FILE__, __LINE__ );
+    test_T2S_floatingPointBoundry<double     > (std::numeric_limits<double>::min(),      STRINGIFY(DBL_MIN),   __FILE__, __LINE__ );
+    test_T2S_floatingPointBoundry<long double> (std::numeric_limits<long double>::min(), STRINGIFY(LDBL_MIN),  __FILE__, __LINE__ );
 
-    conversionFP_BoundaryCheck_S2T<float>      ("+infinity",  std::numeric_limits<float>::infinity(),       __FILE__, __LINE__);
-    conversionFP_BoundaryCheck_S2T<double>     ("+infinity",  std::numeric_limits<double>::infinity(),      __FILE__, __LINE__);
-    conversionFP_BoundaryCheck_S2T<long double>("+infinity",  std::numeric_limits<long double>::infinity(), __FILE__, __LINE__);
+    std::cout << std::endl << "testFloatingPointBoundary :: T2S :: std::numeric_limits<T>::max()" << std::endl;
+    test_T2S_floatingPointBoundry<float      > (std::numeric_limits<float>::max(),       STRINGIFY(FLT_MAX),   __FILE__, __LINE__ );
+    test_T2S_floatingPointBoundry<double     > (std::numeric_limits<double>::max(),      STRINGIFY(DBL_MAX),   __FILE__, __LINE__ );
+    test_T2S_floatingPointBoundry<long double> (std::numeric_limits<long double>::max(), STRINGIFY(LDBL_MAX),  __FILE__, __LINE__ );
 
-    conversionFP_BoundaryCheck_S2T<float>      ("-infinity",  -std::numeric_limits<float>::infinity(),       __FILE__, __LINE__);
-    conversionFP_BoundaryCheck_S2T<double>     ("-infinity",  -std::numeric_limits<double>::infinity(),      __FILE__, __LINE__);
-    conversionFP_BoundaryCheck_S2T<long double>("-infinity",  -std::numeric_limits<long double>::infinity(), __FILE__, __LINE__);
+    std::cout << std::endl << "testFloatingPointBoundary :: T2S :: std::numeric_limits<T>::denorm_min()" << std::endl;
+    test_T2S_floatingPointBoundry<float      > (std::numeric_limits<float>::denorm_min(),       STRINGIFY(FLT_TRUE_MIN),   __FILE__, __LINE__ );
+    test_T2S_floatingPointBoundry<double     > (std::numeric_limits<double>::denorm_min(),      STRINGIFY(DBL_TRUE_MIN),   __FILE__, __LINE__ );
+    test_T2S_floatingPointBoundry<long double> (std::numeric_limits<long double>::denorm_min(), STRINGIFY(LDBL_TRUE_MIN),  __FILE__, __LINE__ );
 
+    std::cout << std::endl << "testFloatingPointBoundary :: T2S :: std::numeric_limits<T>::epsilon()" << std::endl;
+    test_T2S_floatingPointBoundry<float      > (std::numeric_limits<float>::epsilon(),       STRINGIFY(FLT_EPSILON),   __FILE__, __LINE__ );
+    test_T2S_floatingPointBoundry<double     > (std::numeric_limits<double>::epsilon(),      STRINGIFY(DBL_EPSILON),   __FILE__, __LINE__ );
+    test_T2S_floatingPointBoundry<long double> (std::numeric_limits<long double>::epsilon(), STRINGIFY(LDBL_EPSILON),  __FILE__, __LINE__ );
 
-    std::cout << "testFloatingPointBoundary : T2S : has_infinity="
-              << std::numeric_limits<float>::has_infinity << std::endl;
-    std::string pINFresult {"inf"};
-    std::string nINFresult { "-inf" };
-    if constexpr (std::numeric_limits<float>::has_infinity)
-    {
-      conversionFP_BoundaryCheck_T2S<float>      ( std::numeric_limits<float>::infinity(), pINFresult, __FILE__, __LINE__);
-      conversionFP_BoundaryCheck_T2S<float>      (-std::numeric_limits<float>::infinity(), nINFresult, __FILE__, __LINE__);
-
-      variantReturnType<float>  pveINF {
-                                  std::in_place_index<0>,
-                                  std::numeric_limits<float>::infinity()
-                                };
-      variantReturnType<float>  nveINF {
-                                  std::in_place_index<0>,
-                                  -std::numeric_limits<float>::infinity()
-                                };
-      conversionFP_BoundaryCheck_T2S<float, variantReturnType<float>>      ( pveINF, pINFresult, __FILE__, __LINE__);
-      conversionFP_BoundaryCheck_T2S<float, variantReturnType<float>>      ( nveINF, nINFresult, __FILE__, __LINE__);
-    }
-
-
-
-    if constexpr (std::numeric_limits<double>::has_infinity)
-    {
-      conversionFP_BoundaryCheck_T2S<double>     ( std::numeric_limits<double>::infinity(), pINFresult, __FILE__, __LINE__);
-      conversionFP_BoundaryCheck_T2S<double>     (-std::numeric_limits<double>::infinity(), nINFresult, __FILE__, __LINE__);
-
-      variantReturnType<double>  pveINF {
-                                  std::in_place_index<0>,
-                                  std::numeric_limits<double>::infinity()
-                                };
-      variantReturnType<double>  nveINF {
-                                  std::in_place_index<0>,
-                                  -std::numeric_limits<double>::infinity()
-                                };
-      conversionFP_BoundaryCheck_T2S<double, variantReturnType<double>>      ( pveINF, pINFresult, __FILE__, __LINE__);
-      conversionFP_BoundaryCheck_T2S<double, variantReturnType<double>>      ( nveINF, nINFresult, __FILE__, __LINE__);
-    }
-
-    if constexpr (std::numeric_limits<long double>::has_infinity)
-    {
-      conversionFP_BoundaryCheck_T2S<long double>( std::numeric_limits<long double>::infinity(), pINFresult, __FILE__, __LINE__);
-      conversionFP_BoundaryCheck_T2S<long double>(-std::numeric_limits<long double>::infinity(), nINFresult, __FILE__, __LINE__);
-
-      variantReturnType<long double>  pveINF {
-                                  std::in_place_index<0>,
-                                  std::numeric_limits<long double>::infinity()
-                                };
-      variantReturnType<long double>  nveINF {
-                                  std::in_place_index<0>,
-                                  -std::numeric_limits<long double>::infinity()
-                                };
-      conversionFP_BoundaryCheck_T2S<long double, variantReturnType<long double>>      ( pveINF, pINFresult, __FILE__, __LINE__);
-      conversionFP_BoundaryCheck_T2S<long double, variantReturnType<long double>>      ( nveINF, nINFresult, __FILE__, __LINE__);
-    }
-*/
+    //      std::numeric_limits<float>::lowest() == -FLT_MAX,
+    std::cout << std::endl << "testFloatingPointBoundary :: T2S :: std::numeric_limits<T>::lowest()" << std::endl;
+    test_T2S_floatingPointBoundry<float      > (std::numeric_limits<float>::lowest(),       STRINGIFY2(FLT_MAX),   __FILE__, __LINE__ );
+    test_T2S_floatingPointBoundry<double     > (std::numeric_limits<double>::lowest(),      STRINGIFY2(DBL_MAX),   __FILE__, __LINE__ );
+    test_T2S_floatingPointBoundry<long double> (std::numeric_limits<long double>::lowest(), STRINGIFY2(LDBL_MAX),  __FILE__, __LINE__ );
 
 
   } catch (const std::exception& ex) {

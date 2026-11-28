@@ -578,6 +578,7 @@ namespace converter
       CONVERTER_DEBUG_LOG("trace :: return_type ConvertFromVal< T = [" << specializedTypes::get_name<T>() << "], Tn2StrConversionProcess::STRINGSTREAM >::ToStr('" << val << "')");
 
       std::ostringstream oss;
+      oss.precision(std::numeric_limits<T>::max_digits10);
       return _ToStr(val, oss);
     }
 
