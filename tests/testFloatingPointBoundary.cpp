@@ -277,32 +277,43 @@ void test_S2T_floatingPointBoundry(std::string str, const T expVal,
 
 template <c_floating_point T, size_t IDX_CONV_PROCESS, typename V>
       requires ( std::is_same_v<V, T> || std::is_same_v<V, variantReturnType<T>> )
-void conversionFP_T2S_iC(const V& val, const std::string& vStr,
+void conversionFP_T2S_iC(const V& val, const std::string& expStr,
                          const std::string& filePath, int lineNo)
 {
   constexpr Tn2StrConversionProcess CONV_PROCESS =
         DefaultTn2Str<T>::validConversionProcesses()[IDX_CONV_PROCESS];
-  std::string expVal = ConvertFromVal<V , CONV_PROCESS>::ToStr(val);
-  //unittest::ExpectEqual2(std::string, expVal, vStr);
-  unittest::ExpectT2SEqivalance(T, expVal, vStr);
+  std::string valConStr = ConvertFromVal<V , CONV_PROCESS>::ToStr(val);
+
+  std::cout
+      << "T2S diagnostic:"
+      << " type=" << specializedTypes::get_name<T>()
+      << " process=" << CONV_PROCESS
+      << " value=" << std::hexfloat << val
+      << std::defaultfloat
+      << " valConStr='" << valConStr << "'"
+      << " expectedStr='"  << expStr << "'"
+      << '\n';
+
+  //unittest::ExpectEqual2(std::string, valConStr, expStr);
+  unittest::ExpectT2SEqivalance(T, valConStr, expStr);
   
 
   if constexpr ( (IDX_CONV_PROCESS+1) < DefaultTn2Str<T>::validConversionProcesses().size() )
   {
-    conversionFP_T2S_iC  <T, (IDX_CONV_PROCESS+1), V >(val, vStr, filePath, lineNo);
+    conversionFP_T2S_iC  <T, (IDX_CONV_PROCESS+1), V >(val, expStr, filePath, lineNo);
   }
 }
 
 
 template <c_floating_point T, typename V = T>
       requires ( std::is_same_v<V, T> || std::is_same_v<V, variantReturnType<T>> )
-void conversionFP_BoundaryCheck_T2S(const V& val, const std::string& vStr,
-                                   const std::string& filePath, int lineNo)
+void conversionFP_BoundaryCheck_T2S(const V& val, const std::string& expStr,
+                                    const std::string& filePath, int lineNo)
 {
   std::cout << "T2S : CONV_PROCESS for type [" << specializedTypes::get_name<T>() << "] : ";
   for(size_t i = 0; i < DefaultTn2Str<T>::validConversionProcesses().size() ; ++i) std::cout << DefaultTn2Str<T>::validConversionProcesses()[i] << ", ";
   std::cout << std::endl;
-  conversionFP_T2S_iC<T, 0, V >(val, vStr, filePath, lineNo);
+  conversionFP_T2S_iC<T, 0, V >(val, expStr, filePath, lineNo);
 }
 
 template <c_floating_point T >
