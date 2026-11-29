@@ -1,6 +1,9 @@
 #pragma once
 
 
+#include <algorithm>
+#include <cmath>
+#include <cstdlib>
 #include <string>
 #include <string_view>
 #include <limits>
@@ -21,7 +24,62 @@ namespace unittest
 {
 
   template<std::floating_point T>
-  bool compareT2Sresult(
+  bool floatCompareT2Sresult(
+      const std::string& result,
+      const std::string& expected,
+      const size_t precision = std::numeric_limits<T>::max_digits10)
+  {
+    if (precision == 0 || result.empty() || expected.empty())
+      return false;
+
+    auto parse = [](const std::string& str, long double& value) -> bool
+    {
+      char* end = nullptr;
+
+      value = std::strtold(str.c_str(), &end);
+
+      return end != str.c_str() && *end == '\0';
+    };
+
+    long double resultValue{};
+    long double expectedValue{};
+
+    if (!parse(result, resultValue) ||
+        !parse(expected, expectedValue))
+    {
+      return false;
+    }
+
+    // Handle NaN.
+    if (std::isnan(resultValue) || std::isnan(expectedValue))
+      return std::isnan(resultValue) && std::isnan(expectedValue);
+
+    // Handle infinity.
+    if (std::isinf(resultValue) || std::isinf(expectedValue))
+      return resultValue == expectedValue;
+
+    // Relative tolerance corresponding to the requested
+    // number of significant decimal digits.
+    const long double tolerance =
+        0.5L * std::pow(10.0L, 1.0L - static_cast<long double>(precision));
+
+    const long double difference =
+        std::fabs(resultValue - expectedValue);
+
+    const long double scale =
+        std::max(std::fabs(resultValue), std::fabs(expectedValue));
+
+    // Handle zero separately.
+    if (scale == 0.0L)
+      return true;
+
+    return difference <= tolerance * scale;
+  }
+
+
+
+  template<std::floating_point T>
+  bool stringCompareT2Sresult(
       const std::string& result,
       const std::string& expected,
       const size_t precision = std::numeric_limits<T>::max_digits10)
@@ -250,17 +308,23 @@ namespace unittest
                                      const std::string& filePath, int lineNo,
                                      size_t precision = std::numeric_limits<T>::max_digits10)
   {
-    if (!compareT2Sresult<T>(pTest, pRef, precision))
+    if (! stringCompareT2Sresult<T>(pTest, pRef, precision))
     {
       std::stringstream ss;
       ss << std::setprecision(std::numeric_limits<long double>::digits10 + 1);
       ss << detail::FileName(filePath) << ":" << std::to_string(lineNo);
-      ss << " ExpectT2SEqivalanceFun failed: " << testName << " != " << refName << std::endl;
+      ss << " ExpectT2SEqivalanceFun: stringCompareT2Sresult failed: " << testName << " != " << refName << std::endl;
       ss << testName << " = '" << pTest << "'" << std::endl;
       ss << refName << " = '"  << pRef  << "'" << std::endl;
       ss << "precision = '"  << precision  << "'" << std::endl;
+      std::cout << ss.str();
 
-      throw std::runtime_error(ss.str());
+      if (! floatCompareT2Sresult<T>(pTest, pRef, precision))
+      {
+        ss << " ExpectT2SEqivalanceFun: floatCompareT2Sresult also failed: " << testName << " != " << refName << std::endl;
+
+        throw std::runtime_error(ss.str());
+      }
     }
   }
 

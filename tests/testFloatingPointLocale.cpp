@@ -97,7 +97,7 @@ int main()
   }
 
   try {
-#if USE_FLOATINGPOINT_FROM_CHARS_1  ==  e_ENABLE_FEATURE
+#if HAS_FLOATINGPOINT_FROM_CHARS_1  ==  e_ENABLE_FEATURE
     // Only for compilers which are not 'AppleClang' , ( even macOS with g++/clang compilers)
     static_assert(converter::ConvertFromStr<float>::template_uid ==  103);
     unittest::ExpectEqual(float, converter::ConvertFromStr<float>::ToVal("0.102"), 0.102f);
