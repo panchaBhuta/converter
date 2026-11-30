@@ -23,16 +23,16 @@
 namespace unittest
 {
 
+  // Compare the numeric values represented by the decimal strings using relative tolerance.
   template<std::floating_point T>
-  bool floatCompareT2Sresult(
+  bool numericCompareT2Sresult(
       const std::string& result,
-      const std::string& expected,
-      const size_t precision = std::numeric_limits<T>::max_digits10)
+      const std::string& expected)
   {
-    if (precision == 0 || result.empty() || expected.empty())
+    if (result.empty() || expected.empty())
       return false;
 
-    auto parse = [](const std::string& str, long double& value) -> bool
+    auto parse = [](const std::string& str, T& value) -> bool
     {
       char* end = nullptr;
 
@@ -41,8 +41,8 @@ namespace unittest
       return end != str.c_str() && *end == '\0';
     };
 
-    long double resultValue{};
-    long double expectedValue{};
+    T resultValue{};
+    T expectedValue{};
 
     if (!parse(result, resultValue) ||
         !parse(expected, expectedValue))
@@ -53,6 +53,44 @@ namespace unittest
     // Handle NaN.
     if (std::isnan(resultValue) || std::isnan(expectedValue))
       return std::isnan(resultValue) && std::isnan(expectedValue);
+
+    return resultValue == expectedValue;
+  }
+
+  // Compare the numeric values represented by the decimal strings using relative tolerance.
+  template<std::floating_point T>
+  bool numericCompareT2SresultPrecision(
+      const std::string& result,
+      const std::string& expected,
+      const size_t precision = std::numeric_limits<T>::max_digits10)
+  {
+    if (precision == 0 || result.empty() || expected.empty())
+      return false;
+
+    auto parse = [](const std::string& str, T& value) -> bool
+    {
+      char* end = nullptr;
+
+      value = std::strtold(str.c_str(), &end);
+
+      return end != str.c_str() && *end == '\0';
+    };
+
+    T resultValue{};
+    T expectedValue{};
+
+    if (!parse(result, resultValue) ||
+        !parse(expected, expectedValue))
+    {
+      return false;
+    }
+
+    // Handle NaN.
+    if (std::isnan(resultValue) || std::isnan(expectedValue))
+      return std::isnan(resultValue) && std::isnan(expectedValue);
+
+
+    // Relative tolerance calculation
 
     // Handle infinity.
     if (std::isinf(resultValue) || std::isinf(expectedValue))
@@ -71,13 +109,17 @@ namespace unittest
 
     // Handle zero separately.
     if (scale == 0.0L)
-      return true;
+    {
+      return std::signbit(resultValue) ==
+             std::signbit(expectedValue);
+    }
 
     return difference <= tolerance * scale;
   }
 
 
 
+  //  Compare decimal representations at the specified significant-digit precision.
   template<std::floating_point T>
   bool stringCompareT2Sresult(
       const std::string& result,
@@ -319,9 +361,42 @@ namespace unittest
       ss << "precision = '"  << precision  << "'" << std::endl;
       std::cout << ss.str();
 
-      if (! floatCompareT2Sresult<T>(pTest, pRef, precision))
+      /*
+      special case where this particular branch-of-code gets visited
+      github : runner log for windows-msvc
+      ....................................
+
+      For double, precision is 17.
+
+      Both strings already contain 17 significant digits:
+      1.7976931348623157
+      1.7976931348623158
+                       ^
+
+      They differ in their decimal representation, but both convert back to the same binary64 value.
+
+      This is not evidence that std::to_chars() has produced an incorrect floating-point result.
+
+      Rather, the problem is that the test currently expects a particular decimal spelling.
+
+      github : runner log for windows-msvc
+      ------------------------------------
+      8: testFloatingPointBoundary :: T2S :: std::numeric_limits<T>::lowest()
+      8: T2S : CONV_PROCESS for type [float] : TO_CHARS, STRINGSTREAM, 
+      ....
+      8: T2S : CONV_PROCESS for type [double] : TO_CHARS, STRINGSTREAM, 
+      8: trace :: return_type ConvertFromVal< T = [double], Tn2StrConversionProcess::TO_CHARS >::ToStr('-1.79769e+308') :: file:include\converter\_convertT2Str.h:499
+      8: T2S diagnostic: type=double process=TO_CHARS value=-0x1.fffffffffffffp+1023 valConStr='-1.7976931348623157e+308' expectedStr='-1.7976931348623158e+308'
+      8: D:\a\converter\converter\tests\testFloatingPointBoundary.cpp:424 ExpectT2SEqivalanceFun: stringCompareT2Sresult failed: valConStr != expStr
+      8: valConStr = '-1.7976931348623157e+308'
+      8: expStr = '-1.7976931348623158e+308'
+      8: precision = '17'
+       */
+
+      //if (! numericCompareT2SresultPrecision<T>(pTest, pRef, precision))
+      if (! numericCompareT2Sresult<T>(pTest, pRef))
       {
-        ss << " ExpectT2SEqivalanceFun: floatCompareT2Sresult also failed: " << testName << " != " << refName << std::endl;
+        ss << " ExpectT2SEqivalanceFun: numericCompareT2Sresult also failed: " << testName << " != " << refName << std::endl;
 
         throw std::runtime_error(ss.str());
       }
