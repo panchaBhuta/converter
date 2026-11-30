@@ -15,6 +15,9 @@
 #include <vector>
 #include <string>
 
+#include <iomanip>
+#include <sstream>
+
 #include <converter/converter.h>
 #include <commonUtils/disable_msvc_popups.h>
 #include <specializedTypes/case_insensitive_string.h>
@@ -24,7 +27,7 @@
 #include "utilities.h"
 #include "utilitiesT2S.h"
 
-#include <tests/_testSupportedConfig.h>
+#include <tests/_testSupportedConfig.h> // auto-generated file. refer :  tests/cmake/converter-tests/capabilities.cmake
 
 
 
@@ -54,7 +57,6 @@ using namespace converter;
 #ifndef MACOS_APPLECLANG
     #define MACOS_APPLECLANG 0
 #endif
-
 
 template <c_floating_point T, Str2TnConversionProcess CONV_PROCESS, Str2TnErrorHandler ERR_HANDLER >
 inline void conversionFP_S2T(const std::string& vStr, const T& expVal,
@@ -272,6 +274,46 @@ void test_S2T_floatingPointBoundry(std::string str, const T expVal,
 };
 
 
+template <c_floating_point T>
+std::string floatingPointToRoundTripString(const T value)
+{
+    std::ostringstream oss;
+    oss << std::setprecision(std::numeric_limits<T>::max_digits10)
+        << value;
+
+    return oss.str();
+}
+
+
+template <c_floating_point T, size_t SUPPORTED_FUNCTION_FLOATTYPE>
+void test_S2T_epsilonFloatingPointBoundry(
+    const std::string& filePath, int lineNo)
+{
+  const T halfEpsilon =
+      std::numeric_limits<T>::epsilon() / T(2);
+
+  test_S2T_floatingPointBoundry<T, SUPPORTED_FUNCTION_FLOATTYPE>(
+      floatingPointToRoundTripString(halfEpsilon),
+      halfEpsilon, filePath, lineNo);
+}
+
+//	Largest positive subnormal
+template <c_floating_point T, size_t SUPPORTED_FUNCTION_FLOATTYPE>
+void test_S2T_LargestPositiveSubnormalFloatingPointBoundry(
+    const std::string& filePath, int lineNo)
+{
+  if constexpr (std::numeric_limits<T>::has_denorm != std::denorm_absent)
+  {
+    const T largestSubnormal = std::nextafter(
+        std::numeric_limits<T>::min(), T(0));
+
+    test_S2T_floatingPointBoundry<T, SUPPORTED_FUNCTION_FLOATTYPE>(
+        floatingPointToRoundTripString(largestSubnormal),
+        largestSubnormal, filePath, lineNo);
+  }
+}
+
+
 
 
 
@@ -384,9 +426,36 @@ int main()
 
 
     //      std::numeric_limits<T>::epsilon() / T(2)
+    std::cout << std::endl
+              << "testFloatingPointBoundary :: S2T :: epsilon() / 2"
+              << std::endl;
+
+    test_S2T_epsilonFloatingPointBoundry<float,
+        TEST_SUPPORTED_EPS_FLT_ALL_S2T>(__FILE__, __LINE__);
+
+    test_S2T_epsilonFloatingPointBoundry<double,
+        TEST_SUPPORTED_EPS_DBL_ALL_S2T>(__FILE__, __LINE__);
+
+    test_S2T_epsilonFloatingPointBoundry<long double,
+        TEST_SUPPORTED_EPS_LDBL_ALL_S2T>(__FILE__, __LINE__);
+
 
     //      std::nextafter(
     //          std::numeric_limits<T>::min(), T(0)),
+    // nextafter(min(), 0)	Largest positive subnormal
+    std::cout << std::endl
+              << "testFloatingPointBoundary :: S2T :: std::nextafter(std::numeric_limits<T>::min(), T(0))"
+              << std::endl;
+
+    test_S2T_LargestPositiveSubnormalFloatingPointBoundry<float,
+        TEST_SUPPORTED_DENORM_MIN_FLT_ALL_S2T>(__FILE__, __LINE__);
+
+    test_S2T_LargestPositiveSubnormalFloatingPointBoundry<double,
+        TEST_SUPPORTED_DENORM_MIN_DBL_ALL_S2T>(__FILE__, __LINE__);
+
+    test_S2T_LargestPositiveSubnormalFloatingPointBoundry<long double,
+        TEST_SUPPORTED_DENORM_MIN_LDBL_ALL_S2T>(__FILE__, __LINE__);
+
 
 
     std::cout << "testFloatingPointBoundary : T2S : +ve and -ve zero's" << std::endl;

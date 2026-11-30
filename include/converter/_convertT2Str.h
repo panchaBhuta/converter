@@ -44,9 +44,9 @@ namespace converter
   std::ostream& operator<<(std::ostream& os, Tn2StrConversionProcess t2s)
   {
     switch (t2s) {
-      case Tn2StrConversionProcess::TO_CHARS                   :  os << "TO_CHARS";    break;
-      case Tn2StrConversionProcess::TO_STRING                  :  os << "TO_STRING";           break;
-      case Tn2StrConversionProcess::STRINGSTREAM               :  os << "STRINGSTREAM";  break;
+      case Tn2StrConversionProcess::TO_CHARS                   :  os << "TO_CHARS";                         break;
+      case Tn2StrConversionProcess::TO_STRING                  :  os << "TO_STRING";                        break;
+      case Tn2StrConversionProcess::STRINGSTREAM               :  os << "STRINGSTREAM";                     break;
       case Tn2StrConversionProcess::SPECIALIZED_IMPLEMENTATION :  os << "SPECIALIZED_IMPLEMENTATION";       break;
       default                                                  :  os << "Tn2StrConversionProcess::Unknown"; break;
     }
