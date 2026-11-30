@@ -295,6 +295,13 @@ void test_S2T_epsilonFloatingPointBoundry(
   test_S2T_floatingPointBoundry<T, SUPPORTED_FUNCTION_FLOATTYPE>(
       floatingPointToRoundTripString(halfEpsilon),
       halfEpsilon, filePath, lineNo);
+
+
+  const T negativeHalfEpsilon = -halfEpsilon;
+
+  test_S2T_floatingPointBoundry<T, SUPPORTED_FUNCTION_FLOATTYPE>(
+      floatingPointToRoundTripString(negativeHalfEpsilon),
+      negativeHalfEpsilon, filePath, lineNo);
 }
 
 //	Largest positive subnormal
@@ -310,6 +317,14 @@ void test_S2T_LargestPositiveSubnormalFloatingPointBoundry(
     test_S2T_floatingPointBoundry<T, SUPPORTED_FUNCTION_FLOATTYPE>(
         floatingPointToRoundTripString(largestSubnormal),
         largestSubnormal, filePath, lineNo);
+
+
+    const T negativeLargestSubnormal = std::nextafter(
+        -std::numeric_limits<T>::min(), T(0));
+
+    test_S2T_floatingPointBoundry<T, SUPPORTED_FUNCTION_FLOATTYPE>(
+        floatingPointToRoundTripString(negativeLargestSubnormal),
+        negativeLargestSubnormal, filePath, lineNo);
   }
 }
 
@@ -389,6 +404,14 @@ void test_T2S_epsilonFloatingPointBoundry(
       halfEpsilon,
       floatingPointToRoundTripString(halfEpsilon),
       filePath, lineNo);
+
+
+  const T negativeHalfEpsilon = -halfEpsilon;
+
+  test_T2S_floatingPointBoundry<T>(
+      negativeHalfEpsilon,
+      floatingPointToRoundTripString(negativeHalfEpsilon),
+      filePath, lineNo);
 }
 
 
@@ -405,6 +428,15 @@ void test_T2S_LargestPositiveSubnormalFloatingPointBoundry(
     test_T2S_floatingPointBoundry<T>(
         largestSubnormal,
         floatingPointToRoundTripString(largestSubnormal),
+        filePath, lineNo);
+
+
+    const T negativeLargestSubnormal = std::nextafter(
+        -std::numeric_limits<T>::min(), T(0));
+
+    test_T2S_floatingPointBoundry<T>(
+        negativeLargestSubnormal,
+        floatingPointToRoundTripString(negativeLargestSubnormal),
         filePath, lineNo);
   }
 }
