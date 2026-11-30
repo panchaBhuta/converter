@@ -378,6 +378,37 @@ void test_T2S_floatingPointBoundry(const T val, std::string expStr,
 };
 
 
+template <c_floating_point T>
+void test_T2S_epsilonFloatingPointBoundry(
+    const std::string& filePath, int lineNo)
+{
+  const T halfEpsilon =
+      std::numeric_limits<T>::epsilon() / T(2);
+
+  test_T2S_floatingPointBoundry<T>(
+      halfEpsilon,
+      floatingPointToRoundTripString(halfEpsilon),
+      filePath, lineNo);
+}
+
+
+
+template <c_floating_point T>
+void test_T2S_LargestPositiveSubnormalFloatingPointBoundry(
+    const std::string& filePath, int lineNo)
+{
+  if constexpr (std::numeric_limits<T>::has_denorm != std::denorm_absent)
+  {
+    const T largestSubnormal = std::nextafter(
+        std::numeric_limits<T>::min(), T(0));
+
+    test_T2S_floatingPointBoundry<T>(
+        largestSubnormal,
+        floatingPointToRoundTripString(largestSubnormal),
+        filePath, lineNo);
+  }
+}
+
 
 int main()
 {
@@ -492,6 +523,32 @@ int main()
     test_T2S_floatingPointBoundry<float      > (std::numeric_limits<float>::lowest(),       STRINGIFY2(FLT_MAX),   __FILE__, __LINE__ );
     test_T2S_floatingPointBoundry<double     > (std::numeric_limits<double>::lowest(),      STRINGIFY2(DBL_MAX),   __FILE__, __LINE__ );
     test_T2S_floatingPointBoundry<long double> (std::numeric_limits<long double>::lowest(), STRINGIFY2(LDBL_MAX),  __FILE__, __LINE__ );
+
+
+    //      std::numeric_limits<T>::epsilon() / T(2)
+    std::cout << std::endl
+              << "testFloatingPointBoundary :: T2S :: epsilon() / 2"
+              << std::endl;
+
+    test_T2S_epsilonFloatingPointBoundry<float>(__FILE__, __LINE__);
+
+    test_T2S_epsilonFloatingPointBoundry<double>(__FILE__, __LINE__);
+
+    test_T2S_epsilonFloatingPointBoundry<long double>(__FILE__, __LINE__);
+
+
+    //      std::nextafter(
+    //          std::numeric_limits<T>::min(), T(0)),
+    // nextafter(min(), 0)	Largest positive subnormal
+    std::cout << std::endl
+              << "testFloatingPointBoundary :: T2S :: std::nextafter(std::numeric_limits<T>::min(), T(0))"
+              << std::endl;
+
+    test_T2S_LargestPositiveSubnormalFloatingPointBoundry<float>(__FILE__, __LINE__);
+
+    test_T2S_LargestPositiveSubnormalFloatingPointBoundry<double>(__FILE__, __LINE__);
+
+    test_T2S_LargestPositiveSubnormalFloatingPointBoundry<long double>(__FILE__, __LINE__);
 
 
   } catch (const std::exception& ex) {
