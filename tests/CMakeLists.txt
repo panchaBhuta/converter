@@ -138,7 +138,7 @@ add_unit_test(testFloatingPointNaN)
 add_unit_test(testFloatingPointINF)
 add_unit_test(testFloatingPointBoundary)
 add_unit_test(testFloatingPointRoundTrip_T2S2T)
-#add_unit_test(testFloatingPointRoundTrip_S2T2S)
+add_unit_test(testFloatingPointRoundTrip_S2T2S)
 #[======================[
 add_unit_test(testIntegerNaN)
 

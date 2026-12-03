@@ -11,6 +11,12 @@
 //#include "utilities.h"
 
 
+#define ExpectEqual2(t, a, b) ExpectEqualFun<t>(a, b, #a, #b, filePath, lineNo)
+#define ExpectTrue2(a) ExpectTrueFun(a, #a, filePath, lineNo)
+
+
+
+
 #define STRING2VALUECHECK( t, testID, strInput, valStrConv, valExpected,   \
                            strRoundtripActual)                             \
             checkRoundTrip_txt2Val2txt<t>(                                 \

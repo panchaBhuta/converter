@@ -27,9 +27,6 @@
 using namespace converter;
 
 
-#define ExpectEqual2(t, a, b) ExpectEqualFun<t>(a, b, #a, #b, filePath, lineNo)
-#define ExpectTrue2(a) ExpectTrueFun(a, #a, filePath, lineNo)
-
 template <c_floating_point T, Str2TnConversionProcess CONV_PROCESS, Str2TnErrorHandler ERR_HANDLER, size_t VARIANTIDX >
           requires ( ERR_HANDLER == Str2TnErrorHandler::QUIET_NAN ||
                      ERR_HANDLER == Str2TnErrorHandler::SIGNAL_NAN )

@@ -34,8 +34,6 @@
 using namespace converter;
 
 
-#define ExpectEqual2(t, a, b) ExpectEqualFun<t>(a, b, #a, #b, filePath, lineNo)
-#define ExpectTrue2(a) ExpectTrueFun(a, #a, filePath, lineNo)
 
 
 
@@ -412,6 +410,16 @@ void test_T2S_epsilonFloatingPointBoundry(
       negativeHalfEpsilon,
       floatingPointToRoundTripString(negativeHalfEpsilon),
       filePath, lineNo);
+
+
+  const T onePlusHalfEpsilon =
+      T{1} + std::numeric_limits<T>::epsilon() / T(2);
+
+  test_T2S_floatingPointBoundry<T>(
+      onePlusHalfEpsilon,
+      floatingPointToRoundTripString(onePlusHalfEpsilon),
+      filePath, lineNo);
+
 }
 
 
@@ -558,8 +566,9 @@ int main()
 
 
     //      std::numeric_limits<T>::epsilon() / T(2)
+    //     -std::numeric_limits<T>::epsilon() / T(2)
     std::cout << std::endl
-              << "testFloatingPointBoundary :: T2S :: epsilon() / 2"
+              << "testFloatingPointBoundary :: T2S :: { epsilon() / 2 } : { -epsilon() / 2 }"
               << std::endl;
 
     test_T2S_epsilonFloatingPointBoundry<float>(__FILE__, __LINE__);
@@ -569,11 +578,10 @@ int main()
     test_T2S_epsilonFloatingPointBoundry<long double>(__FILE__, __LINE__);
 
 
-    //      std::nextafter(
-    //          std::numeric_limits<T>::min(), T(0)),
-    // nextafter(min(), 0)	Largest positive subnormal
+    //      std::nextafter( std::numeric_limits<T>::min(), T(0))     Largest positive subnormal
+    //      std::nextafter(-std::numeric_limits<T>::min(), T(0))
     std::cout << std::endl
-              << "testFloatingPointBoundary :: T2S :: std::nextafter(std::numeric_limits<T>::min(), T(0))"
+              << "testFloatingPointBoundary :: T2S :: {  std::nextafter(std::numeric_limits<T>::min(), T(0)) } : { -std::nextafter(std::numeric_limits<T>::min(), T(0)) }"
               << std::endl;
 
     test_T2S_LargestPositiveSubnormalFloatingPointBoundry<float>(__FILE__, __LINE__);

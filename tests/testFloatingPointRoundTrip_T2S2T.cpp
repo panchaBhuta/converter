@@ -27,8 +27,6 @@
 using namespace converter;
 
 
-#define ExpectEqual2(t, a, b) ExpectEqualFun<t>(a, b, #a, #b, filePath, lineNo)
-#define ExpectTrue2(a) ExpectTrueFun(a, #a, filePath, lineNo)
 
 
 
@@ -117,12 +115,12 @@ template <c_floating_point T >
 void conversionFP_RoundTripCheck_T2S2T(const T& val, const std::string& filePath, int lineNo)
 {
   std::cout << "*****************************************************************\n";
-  std::cout << "T2S : CONV_PROCESS for type [" << specializedTypes::get_name<T>() << "] : ";
+  std::cout << "T2S : T2S_PROCESS for type [" << specializedTypes::get_name<T>() << "] : ";
   for(size_t i = 0; i < DefaultTn2Str<T>::validConversionProcesses().size() ; ++i) std::cout << DefaultTn2Str<T>::validConversionProcesses()[i] << ", ";
   std::cout << std::endl;
 
   std::cout << std::endl;
-  std::cout << "S2T : CONV_PROCESS for type [" << specializedTypes::get_name<T>() << "] : ";
+  std::cout << "S2T : S2T_PROCESS for type [" << specializedTypes::get_name<T>() << "] : ";
   for(size_t i = 0; i < DefaultStr2Tn<T>::validConversionProcesses().size() ; ++i) std::cout << DefaultStr2Tn<T>::validConversionProcesses()[i] << ", ";
   std::cout << std::endl;
   std::cout << "S2T : ERR_HANDLER for type [" << specializedTypes::get_name<T>() << "] : ";

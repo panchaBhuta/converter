@@ -121,7 +121,7 @@ namespace unittest
 
   //  Compare decimal representations at the specified significant-digit precision.
   template<std::floating_point T>
-  bool stringCompareT2Sresult(
+  bool stringCompareT2Sresult(   // ExpectT2SEqivalance
       const std::string& result,
       const std::string& expected,
       const size_t precision = std::numeric_limits<T>::max_digits10)
