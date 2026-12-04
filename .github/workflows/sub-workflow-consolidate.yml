@@ -237,6 +237,45 @@ jobs:
 
           cat "${OUTPUT_FILE}"
 
+
+      - name: List Downloaded FP-Limits Artifacts
+        run: |
+          shopt -s nullglob
+          files=("${{github.workspace}}/build-debug/workAroundFlags/diagnostic-FP-LIMITS-"*.csv)
+          echo "Artifacts FP-LIMITS downloaded: ${#files[@]}"
+          printf '%s\\n' "${files[@]}"
+
+      - name: Consolidate FP-LIMITS Artifacts and Merge
+        run: |
+          # Enable nullglob so an unmatched glob expands to nothing instead of the literal pattern
+          shopt -s nullglob
+          files=("${{github.workspace}}/build-debug/workAroundFlags/diagnostic-FP-LIMITS-"*.csv)
+
+          if ((${#files[@]} == 0)); then
+            echo "ERROR: No FP-LIMITS diagnostic CSV files found."
+            exit 1
+          fi
+
+          # Normalize Windows CRLF line endings before sorting
+          dos2unix "${files[@]}" || {
+            echo "ERROR: Failed to normalize FP-LIMITS diagnostic files."
+            exit 1
+          }
+          sed -i 's/\r//' "${files[@]}"
+
+          OUTPUT_FILE="${{github.workspace}}/doc/github/runnerResults/consolidateDiagnosticFP-LIMITS.csv"
+
+          # sort and deduplicate.
+          LC_ALL=C sort -u "${files[@]}" > "${OUTPUT_FILE}"
+
+          # Verify that no CR characters remain.
+          if LC_ALL=C grep -n $'\r' "${OUTPUT_FILE}"; then
+              echo "ERROR: CR characters remain in consolidated FP-LIMITS CSV."
+              exit 1
+          fi
+
+          cat "${OUTPUT_FILE}"
+
  
 
 
@@ -248,12 +287,13 @@ jobs:
           TARGET_TTP_FILE="${{github.workspace}}/doc/github/runnerResults/consolidateDiagnosticTTP.csv"
           TARGET_NAN_INF_FILE="${{github.workspace}}/doc/github/runnerResults/consolidateDiagnosticNAN-INF.csv"
           TARGET_FP_BOUNDARY_FILE="${{github.workspace}}/doc/github/runnerResults/consolidateDiagnosticFP-BOUNDARY.csv"
+          TARGET_FP_LIMITS_FILE="${{github.workspace}}/doc/github/runnerResults/consolidateDiagnosticFP-LIMITS.csv"
 
-          git add ${TARGET_FLAGS_FILE} ${TARGET_TTP_FILE} ${TARGET_NAN_INF_FILE} ${TARGET_FP_BOUNDARY_FILE}
+          git add ${TARGET_FLAGS_FILE} ${TARGET_TTP_FILE} ${TARGET_NAN_INF_FILE} ${TARGET_FP_BOUNDARY_FILE} ${TARGET_FP_LIMITS_FILE}
 
           # Only commit and push if there are actual changes to prevent workflow errors
           if ! git diff --cached --quiet; then
-            git commit -m "chore: automatically update consolidateWorkAroundFlags.csv and consolidateDiagnosticTTP.csv [skip ci]"
+            git commit -m "chore: automatically update consolidateWorkAroundFlags.csv and consolidateDiagnostic*.csv [skip ci]"
             git push origin "${PR_BRANCH}"
           else
             echo "No changes detected. Skipping git commit and remote push. Temporary automation local branch will not be published when there are no changes."

@@ -230,6 +230,11 @@ jobs:
           sed -i 's/\r//' "${DIAGNOSTIC_FP_BOUNDARY_FILE}"
           cat "${DIAGNOSTIC_FP_BOUNDARY_FILE}"
 
+          DIAGNOSTIC_FP_LIMITS_FILE="${FLAG_DIR}/diagnostic-FP-LIMITS-${{ matrix.os-generator.os }}-${{ matrix.toolset_compiler.compiler }}.csv"
+          mv "${FLAG_DIR}/check_floatType_limits.txt" "${DIAGNOSTIC_FP_LIMITS_FILE}"
+          sed -i 's/\r//' "${DIAGNOSTIC_FP_LIMITS_FILE}"
+          cat "${DIAGNOSTIC_FP_LIMITS_FILE}"
+
 
       - name: Upload Flags and Diagnostic CSVs Artifact from Sub-Workflow
         uses: actions/upload-artifact@v4
@@ -240,6 +245,7 @@ jobs:
             build-debug/workAroundFlags/diagnostic-TTP-${{ matrix.os-generator.os }}-${{ matrix.toolset_compiler.compiler }}.csv
             build-debug/workAroundFlags/diagnostic-NAN-INF-${{ matrix.os-generator.os }}-${{ matrix.toolset_compiler.compiler }}.csv
             build-debug/workAroundFlags/diagnostic-FP-BOUNDARY-${{ matrix.os-generator.os }}-${{ matrix.toolset_compiler.compiler }}.csv
+            build-debug/workAroundFlags/diagnostic-FP-LIMITS-${{ matrix.os-generator.os }}-${{ matrix.toolset_compiler.compiler }}.csv
           if-no-files-found: error
 
 
