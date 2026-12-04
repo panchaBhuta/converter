@@ -1,5 +1,6 @@
 
 set(DIAGNOSTIC_FLOATTYPE_BOUNDARY_FILE          "${DIAGNOSTIC_RESULT_FOLDER}/check_floatType_boundary.txt")
+set(DIAGNOSTIC_FLOATTYPE_LIMITS_FILE            "${DIAGNOSTIC_RESULT_FOLDER}/check_floatType_limits.txt")
 
 
 
@@ -107,10 +108,6 @@ endfunction()
 
 
 function(diagnostic_floatType_boundary_multi)
-    get_os_description(OS_DESCRIPTION)
-    get_compiler_description(COMPILER_DESCRIPTION)
-    #message(STATUS "OS_DESCRIPTION=${OS_DESCRIPTION}")
-    #message(STATUS "COMPILER_DESCRIPTION=${COMPILER_DESCRIPTION}")
 
     file(WRITE "${DIAGNOSTIC_FLOATTYPE_BOUNDARY_FILE}"
                "#OS,compiler,float-type,functionName,inputOriginal,inputCurated,flag_fromChars,flag_stoFP,flag_stream\n")
@@ -158,3 +155,54 @@ function(diagnostic_floatType_boundary_multi)
 
 endfunction()
 
+
+
+
+function(diagnostic_floatType_limits)
+
+    file(WRITE "${DIAGNOSTIC_FLOATTYPE_LIMITS_FILE}"
+               "#OS,compiler,float-type,sizeof(T),std::numeric_limits<T>::digits,"
+	       "std::numeric_limits<T>::digits10,std::numeric_limits<T>::max_digits10\n")
+
+    get_os_description(OS_DESCRIPTION)
+    get_compiler_description(COMPILER_DESCRIPTION)
+
+    try_run    (RUN_RESULT_FLOATTYPE_LIMITS
+                COMPILE_RESULT_FLOATTYPE_LIMITS
+                SOURCE_FROM_FILE    diagnostic_floatType_limits.cpp
+                                    "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/diagnostic_floatType_limits.cpp"
+                CMAKE_FLAGS
+                    "-DINCLUDE_DIRECTORIES:STRING=${PROJECT_BINARY_DIR}/include"
+                    #"-DINCLUDE_DIRECTORIES:STRING=${PROJECT_SOURCE_DIR}/include;${PROJECT_BINARY_DIR}/include"
+                #INCLUDE_DIRECTORIES    not supported by this version of cmake, using CMAKE_FLAGS instead
+                    ##"${PROJECT_SOURCE_DIR}/include"    converter/_compilerWorkAround.h
+                    #"${PROJECT_BINARY_DIR}/include"     #converter/_workaroundConfig.h
+                #COMPILE_DEFINITIONS "-DTEMPLATE_CONSTRAINT=${FLOATTYPE_LIMITS}"
+                ARGS "'${OS_DESCRIPTION}'" "${COMPILER_DESCRIPTION}"   # OS COMPILER argument to compiled binary
+                CXX_STANDARD "${CMAKE_CXX_STANDARD}"
+                CXX_STANDARD_REQUIRED True
+                LOG_DESCRIPTION "run-check: diagnostic_floatType_limits.cpp"
+                COMPILE_OUTPUT_VARIABLE  TRY_COMPILE_OUTPUT_LIMITS
+                #RUN_OUTPUT_VARIABLE      TRY_RUN_OUTPUT_LIMITS)     # return 0;
+                RUN_OUTPUT_STDOUT_VARIABLE LOG_RUN_STDOUT_LIMITS
+                RUN_OUTPUT_STDERR_VARIABLE LOG_RUN_STDERR_LIMITS)
+    message(STATUS "diagnostic_floatType_limits compile output : ${COMPILE_RESULT_FLOATTYPE_LIMITS}")
+    message(STATUS "diagnostic_floatType_limits run     output : ${RUN_RESULT_FLOATTYPE_LIMITS}")
+
+
+    if( COMPILE_RESULT_FLOATTYPE_LIMITS  AND
+        ( ( NOT RUN_RESULT_FLOATTYPE_LIMITS   STREQUAL  "FAILED_TO_RUN" ) OR
+          (     RUN_RESULT_FLOATTYPE_LIMITS   EQUAL 0 )
+        )
+      )
+        message(STATUS "diagnostic_floatType_limits ::  ++SUCCESS++\n")
+        file(APPEND "${DIAGNOSTIC_FLOATTYPE_LIMITS_FILE}" "${LOG_RUN_STDOUT_LIMITS}")
+    else()
+        message(WARNING "diagnostic_floatType_limits ::  --FAILED-- :: failure run diagnostic_floatType_limits.cpp")
+    endif()
+
+    message(STATUS "diagnostic_floatType_limits ::  ---------std::cout--------\n${LOG_RUN_STDOUT_LIMITS}\n")
+    message(STATUS "diagnostic_floatType_limits ::  ---------std::cerr--------\n${LOG_RUN_STDERR_LIMITS}")
+    message(STATUS "diagnostic_floatType_limits ::  ---------end--------\n")
+
+endfunction()

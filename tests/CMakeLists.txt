@@ -14,7 +14,7 @@
 include(cmake/converter-tests/capabilities.cmake)
 
 diagnostic_floatType_boundary_multi()
-
+diagnostic_floatType_limits()
 
 
 

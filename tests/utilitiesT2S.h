@@ -50,6 +50,13 @@ namespace unittest
       return false;
     }
 
+    std::stringstream ss;
+    ss << std::setprecision(std::numeric_limits<T>::digits10 + 1);
+    ss << "numericCompareT2Sresult<" << specializedTypes::get_name<T>() << ">(...)\n";
+    ss << "resultValue   = " << resultValue << "\n";
+    ss << "expectedValue = " << expectedValue << "\n";
+    std::cout << ss.str();
+
     // Handle NaN.
     if (std::isnan(resultValue) || std::isnan(expectedValue))
       return std::isnan(resultValue) && std::isnan(expectedValue);
@@ -355,7 +362,7 @@ namespace unittest
       std::stringstream ss;
       ss << std::setprecision(std::numeric_limits<long double>::digits10 + 1);
       ss << detail::FileName(filePath) << ":" << std::to_string(lineNo);
-      ss << " ExpectT2SEqivalanceFun: stringCompareT2Sresult failed: " << testName << " != " << refName << std::endl;
+      ss << " ExpectT2SEqivalanceFun: stringCompareT2Sresult mismatch: " << testName << " != " << refName << std::endl;
       ss << testName << " = '" << pTest << "'" << std::endl;
       ss << refName << " = '"  << pRef  << "'" << std::endl;
       ss << "precision = '"  << precision  << "'" << std::endl;
@@ -387,7 +394,7 @@ namespace unittest
       8: T2S : CONV_PROCESS for type [double] : TO_CHARS, STRINGSTREAM, 
       8: trace :: return_type ConvertFromVal< T = [double], Tn2StrConversionProcess::TO_CHARS >::ToStr('-1.79769e+308') :: file:include\converter\_convertT2Str.h:499
       8: T2S diagnostic: type=double process=TO_CHARS value=-0x1.fffffffffffffp+1023 valConStr='-1.7976931348623157e+308' expectedStr='-1.7976931348623158e+308'
-      8: D:\a\converter\converter\tests\testFloatingPointBoundary.cpp:424 ExpectT2SEqivalanceFun: stringCompareT2Sresult failed: valConStr != expStr
+      8: D:\a\converter\converter\tests\testFloatingPointBoundary.cpp:424 ExpectT2SEqivalanceFun: stringCompareT2Sresult mismatch: valConStr != expStr
       8: valConStr = '-1.7976931348623157e+308'
       8: expStr = '-1.7976931348623158e+308'
       8: precision = '17'
@@ -396,7 +403,7 @@ namespace unittest
       //if (! numericCompareT2SresultPrecision<T>(pTest, pRef, precision))
       if (! numericCompareT2Sresult<T>(pTest, pRef))
       {
-        ss << " ExpectT2SEqivalanceFun: numericCompareT2Sresult also failed: " << testName << " != " << refName << std::endl;
+        ss << " ExpectT2SEqivalanceFun: numericCompareT2Sresult ALSO FAILED: " << testName << " != " << refName << std::endl;
 
         throw std::runtime_error(ss.str());
       }
