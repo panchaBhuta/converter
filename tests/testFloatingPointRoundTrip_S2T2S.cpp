@@ -115,7 +115,7 @@ void conversionFP_iS2T(const std::string& strVal, const std::string& filePath, i
 template <c_floating_point T >
 void conversionFP_RoundTripCheck_S2T2S(const std::string& strVal, const std::string& filePath, int lineNo)
 {
-  std::cout << "*****************************************************************\n";
+  std::cout << "*****************************************************************  conversionFP_RoundTripCheck_S2T2S\n";
   std::cout << "S2T : S2T_PROCESS for type [" << specializedTypes::get_name<T>() << "] : ";
   for(size_t i = 0; i < DefaultStr2Tn<T>::validConversionProcesses().size() ; ++i) std::cout << DefaultStr2Tn<T>::validConversionProcesses()[i] << ", ";
   std::cout << std::endl;
@@ -128,7 +128,7 @@ void conversionFP_RoundTripCheck_S2T2S(const std::string& strVal, const std::str
   for(size_t i = 0; i < DefaultTn2Str<T>::validConversionProcesses().size() ; ++i) std::cout << DefaultTn2Str<T>::validConversionProcesses()[i] << ", ";
   std::cout << std::endl;
 
-  std::cout << "................................................................\n";
+  std::cout << ".................................................................\n";
 
   conversionFP_iS2T<T, 0>(strVal, filePath, lineNo);
 }

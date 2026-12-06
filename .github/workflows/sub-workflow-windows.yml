@@ -182,29 +182,8 @@ jobs:
         run: |
           cmake --log-level=TRACE -G "${{ matrix.os-generator.generator }}" -A ${{ matrix.os-generator.arch }} -S "${{ github.workspace }}" -B "${{ github.workspace }}/build-debug" -DCONVERTER_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Debug  -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DGITHUB_OS_ID=${{ matrix.os-generator.os }} -DGITHUB_COMPILER_ID=${{ matrix.toolset_compiler.compiler }} -T "${{ matrix.toolset_compiler.compiler }}"
 
-      - name: Check Work-Around-Flags (compiler=default OR ClangCl)    -   cmdShell( bash )
-        if: matrix.toolset_compiler.compiler != 'g++'
+      - name: Check Work-Around-Flags   -   cmdShell( bash )
         shell: bash
-        run: |
-          grep define "${{ github.workspace }}/build-debug/include/converter/_workaroundConfig.h" | grep -v -e "^//" -e " e_[^ ]*_FEATURE "
-          FLAG_DIR="${{ github.workspace }}/build-debug/workAroundFlags"
-          mkdir -p ${FLAG_DIR}
-          FLAG_FILE="${FLAG_DIR}/flag-${{ matrix.os-generator.os }}-${{ matrix.toolset_compiler.compiler }}.csv"
-          echo "#OS,compiler,"$(grep "#define"  "${{ github.workspace }}/build-debug/include/converter/_workaroundConfig.h" | sed "s/  */ /g" | cut -d' ' -f2,3 | grep -e "^SUPPORTED_" -e "^HAS_" -e "^ENABLE_" | cut -d' ' -f1 | tr '\n' ',' | sed 's/,$/\n/g')  >  "${FLAG_FILE}"
-          echo "${{ matrix.os-generator.os }},${{ matrix.toolset_compiler.compiler }},"$(grep "#define"  "${{ github.workspace }}/build-debug/include/converter/_workaroundConfig.h" | sed "s/  */ /g" | cut -d' ' -f2,3 | grep -e "^SUPPORTED_" -e "^HAS_" -e "^ENABLE_" | cut -d' ' -f2 | tr '\n' ',' | sed 's/,$/\n/g')  >>  "${FLAG_FILE}"
-          cat "${FLAG_FILE}"
-
-          DIAGNOSTIC_TTP_FILE="${FLAG_DIR}/diagnostic-TTP-${{ matrix.os-generator.os }}-${{ matrix.toolset_compiler.compiler }}.csv"
-          mv "${FLAG_DIR}/check_template_template_parameter_output.txt"  "${DIAGNOSTIC_TTP_FILE}"
-
-          DIAGNOSTIC_NAN_INF_FILE="${FLAG_DIR}/diagnostic-NAN-INF-${{ matrix.os-generator.os }}-${{ matrix.toolset_compiler.compiler }}.csv"
-          mv "${FLAG_DIR}/check_nan_infinity_values_output.txt" "${DIAGNOSTIC_NAN_INF_FILE}"
-
-          DIAGNOSTIC_FP_BOUNDARY_FILE="${FLAG_DIR}/diagnostic-FP-BOUNDARY-${{ matrix.os-generator.os }}-${{ matrix.toolset_compiler.compiler }}.csv"
-          mv "${FLAG_DIR}/check_floatType_boundary.txt" "${DIAGNOSTIC_FP_BOUNDARY_FILE}"
-
-      - name: Check Work-Around-Flags (compiler=g++)     -   cmdShell( "msys2 {0}" )
-        if: matrix.toolset_compiler.compiler == 'g++'
         run: |
           grep define "${{ github.workspace }}/build-debug/include/converter/_workaroundConfig.h" | grep -v -e "^//" -e " e_[^ ]*_FEATURE "
           FLAG_DIR="${{ github.workspace }}/build-debug/workAroundFlags"
@@ -234,6 +213,7 @@ jobs:
           mv "${FLAG_DIR}/check_floatType_limits.txt" "${DIAGNOSTIC_FP_LIMITS_FILE}"
           sed -i 's/\r//' "${DIAGNOSTIC_FP_LIMITS_FILE}"
           cat "${DIAGNOSTIC_FP_LIMITS_FILE}"
+
 
 
       - name: Upload Flags and Diagnostic CSVs Artifact from Sub-Workflow

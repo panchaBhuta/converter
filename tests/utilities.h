@@ -8,7 +8,6 @@
 
 
 #include "unittest.h"
-//#include "utilities.h"
 
 
 #define ExpectEqual2(t, a, b) ExpectEqualFun<t>(a, b, #a, #b, filePath, lineNo)

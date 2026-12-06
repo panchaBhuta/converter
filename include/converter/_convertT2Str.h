@@ -467,6 +467,18 @@ namespace converter
   };
 
 
+  template < typename T >
+  std::string debugT2S(const T& val)
+  {
+    std::ostringstream oss;
+    if constexpr (c_floating_point<T>)
+    {
+      oss.precision(std::numeric_limits<T>::max_digits10);
+    }
+    oss << val;
+    return oss.str();
+  }
+
 
 
 
@@ -496,7 +508,7 @@ namespace converter
           const typename Format_ToChars<T>::type& format_args =
                          Format_ToChars<T>::getDefaultFormatArgs()  )
     {
-      CONVERTER_DEBUG_LOG("trace :: return_type ConvertFromVal< T = [" << specializedTypes::get_name<T>() << "], Tn2StrConversionProcess::TO_CHARS >::ToStr('" << val << "')");
+      CONVERTER_DEBUG_LOG("trace :: return_type ConvertFromVal< T = [" << specializedTypes::get_name<T>() << "], Tn2StrConversionProcess::TO_CHARS >::ToStr('" << debugT2S(val) << "')");
       /*
       size_t strSize = Format_ToChars<T>::charArraySize;
       if constexpr (c_floating_point<T>)
@@ -575,7 +587,7 @@ namespace converter
       // refer https://en.cppreference.com/w/cpp/io/basic_istream/operator_gtgt.html
       // std::to_chars() can be used in situations where maximum accuracy is important.
 
-      CONVERTER_DEBUG_LOG("trace :: return_type ConvertFromVal< T = [" << specializedTypes::get_name<T>() << "], Tn2StrConversionProcess::STRINGSTREAM >::ToStr('" << val << "')");
+      CONVERTER_DEBUG_LOG("trace :: return_type ConvertFromVal< T = [" << specializedTypes::get_name<T>() << "], Tn2StrConversionProcess::STRINGSTREAM >::ToStr('" << debugT2S(val) << "')");
 
       std::ostringstream oss;
       oss.precision(std::numeric_limits<T>::max_digits10);
@@ -592,7 +604,7 @@ namespace converter
     ToStr(const T& val,
           const typename Format_StringStream<T>::type& format_ss) // = Format_StringStream<T>::getDefaultFormatArgs() )
     {
-      CONVERTER_DEBUG_LOG("trace :: return_type ConvertFromVal< T = [" << specializedTypes::get_name<T>() << "], Tn2StrConversionProcess::STRINGSTREAM >::ToStr('" << val << "', format_ss)");
+      CONVERTER_DEBUG_LOG("trace :: return_type ConvertFromVal< T = [" << specializedTypes::get_name<T>() << "], Tn2StrConversionProcess::STRINGSTREAM >::ToStr('" << debugT2S(val) << "', format_ss)");
 
       std::ostringstream oss;
       format_ss.applyFormatArgs(oss); // set locale for stringstream based conversion
@@ -676,7 +688,7 @@ namespace converter
           const typename Format_N2S::type& format_args =
                          Format_N2S::getDefaultFormatArgs() )
     {
-      CONVERTER_DEBUG_LOG("trace :: return_type ConvertFromVal< T = [" << specializedTypes::get_name<T>() << "], Tn2StrConversionProcess::TO_STRING >::ToStr('" << val << "')");
+      CONVERTER_DEBUG_LOG("trace :: return_type ConvertFromVal< T = [" << specializedTypes::get_name<T>() << "], Tn2StrConversionProcess::TO_STRING >::ToStr('" << debugT2S(val) << "')");
 
       try
       {
@@ -720,7 +732,7 @@ namespace converter
           const typename FormatInfo<T, CONV_PROCESS>::type& format_args =
                          FormatInfo<T, CONV_PROCESS>::getDefaultFormatArgs()  )
     {
-      CONVERTER_DEBUG_LOG("trace :: return_type ConvertFromVal< T = [" << specializedTypes::get_name<T>() << "] -> delegated_type = [" << specializedTypes::get_name<delegated_type>() << "] , " << CONV_PROCESS << " >::ToStr('" << val << "')");
+      CONVERTER_DEBUG_LOG("trace :: return_type ConvertFromVal< T = [" << specializedTypes::get_name<T>() << "] -> delegated_type = [" << specializedTypes::get_name<delegated_type>() << "] , " << CONV_PROCESS << " >::ToStr('" << debugT2S(val) << "')");
 
       typename FormatInfo<delegated_type, CONV_PROCESS>::type delegate_format_args{format_args};
       return ConvertFromVal<delegated_type, CONV_PROCESS >::ToStr(val, delegate_format_args);

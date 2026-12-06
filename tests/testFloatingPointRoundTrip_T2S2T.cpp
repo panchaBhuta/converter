@@ -114,7 +114,7 @@ void conversionFP_iT2S(const T& val, const std::string& filePath, int lineNo)
 template <c_floating_point T >
 void conversionFP_RoundTripCheck_T2S2T(const T& val, const std::string& filePath, int lineNo)
 {
-  std::cout << "*****************************************************************\n";
+  std::cout << "*****************************************************************  conversionFP_RoundTripCheck_T2S2T\n";
   std::cout << "T2S : T2S_PROCESS for type [" << specializedTypes::get_name<T>() << "] : ";
   for(size_t i = 0; i < DefaultTn2Str<T>::validConversionProcesses().size() ; ++i) std::cout << DefaultTn2Str<T>::validConversionProcesses()[i] << ", ";
   std::cout << std::endl;
@@ -126,7 +126,8 @@ void conversionFP_RoundTripCheck_T2S2T(const T& val, const std::string& filePath
   std::cout << "S2T : ERR_HANDLER for type [" << specializedTypes::get_name<T>() << "] : ";
   for(size_t i = 0; i < DefaultStr2Tn<T>::validErrorHandlers().size() ; ++i) std::cout << DefaultStr2Tn<T>::validErrorHandlers()[i] << ", ";
   std::cout << std::endl;
-  std::cout << "................................................................\n";
+
+  std::cout << ".................................................................\n";
 
   conversionFP_iT2S<T, 0>(val, filePath, lineNo);
 }
@@ -158,9 +159,9 @@ int main()
     conversionFP_RoundTripCheck_T2S2T<double>     (2.1234567890123456789 ,  __FILE__, __LINE__);
     conversionFP_RoundTripCheck_T2S2T<long double>(3.123456789012345678901L,  __FILE__, __LINE__);
 
-    //conversionFP_RoundTripCheck_T2S2T<float>      (9007199254740993F,  __FILE__, __LINE__);
-    conversionFP_RoundTripCheck_T2S2T<double>     (9007199254740993 ,  __FILE__, __LINE__);
-    conversionFP_RoundTripCheck_T2S2T<long double>(9007199254740993L,  __FILE__, __LINE__);
+    //conversionFP_RoundTripCheck_T2S2T<float>      (9007199254740993.0F,  __FILE__, __LINE__);
+    conversionFP_RoundTripCheck_T2S2T<double>     (9007199254740993.0 ,  __FILE__, __LINE__);
+    conversionFP_RoundTripCheck_T2S2T<long double>(9007199254740993.0L,  __FILE__, __LINE__);
 
   } catch (const std::exception& ex) {
     std::cout << "Test Failed : err-msg : " << ex.what() << std::endl;

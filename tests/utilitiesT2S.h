@@ -368,6 +368,8 @@ namespace unittest
       ss << "precision = '"  << precision  << "'" << std::endl;
       std::cout << ss.str();
 
+      throw std::runtime_error(ss.str());
+
       /*
       special case where this particular branch-of-code gets visited
       github : runner log for windows-msvc
@@ -401,12 +403,14 @@ namespace unittest
        */
 
       //if (! numericCompareT2SresultPrecision<T>(pTest, pRef, precision))
+      /*
       if (! numericCompareT2Sresult<T>(pTest, pRef))
       {
         ss << " ExpectT2SEqivalanceFun: numericCompareT2Sresult ALSO FAILED: " << testName << " != " << refName << std::endl;
 
         throw std::runtime_error(ss.str());
       }
+      */
     }
   }
 
