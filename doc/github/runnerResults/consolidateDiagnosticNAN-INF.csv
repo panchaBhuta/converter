@@ -17,12 +17,6 @@ macos-15:macOS-15.8.2,g++-14:GNU-14.4.0,2: double,STRINGSTREAM,1,nan,nan,1,nan,n
 macos-15:macOS-15.8.2,g++-14:GNU-14.4.0,2: double,TO_CHAR,1,nan,-nan,1,nan,-nan,1,inf,-inf
 macos-15:macOS-15.8.2,g++-14:GNU-14.4.0,3: long double,STRINGSTREAM,1,nan,nan,1,nan,nan,1,inf,-inf
 macos-15:macOS-15.8.2,g++-14:GNU-14.4.0,3: long double,TO_CHAR,1,nan,-nan,1,nan,-nan,1,inf,-inf
-macos-15:macOS-15.8.2,g++-15:GNU-15.3.0,1: float,STRINGSTREAM,1,nan,nan,1,nan,nan,1,inf,-inf
-macos-15:macOS-15.8.2,g++-15:GNU-15.3.0,1: float,TO_CHAR,1,nan,-nan,1,nan,-nan,1,inf,-inf
-macos-15:macOS-15.8.2,g++-15:GNU-15.3.0,2: double,STRINGSTREAM,1,nan,nan,1,nan,nan,1,inf,-inf
-macos-15:macOS-15.8.2,g++-15:GNU-15.3.0,2: double,TO_CHAR,1,nan,-nan,1,nan,-nan,1,inf,-inf
-macos-15:macOS-15.8.2,g++-15:GNU-15.3.0,3: long double,STRINGSTREAM,1,nan,nan,1,nan,nan,1,inf,-inf
-macos-15:macOS-15.8.2,g++-15:GNU-15.3.0,3: long double,TO_CHAR,1,nan,-nan,1,nan,-nan,1,inf,-inf
 macos-26:macOS-26.7.2,default:AppleClang-21.0.0.21000101,1: float,STRINGSTREAM,1,nan,nan,1,nan,nan,1,inf,-inf
 macos-26:macOS-26.7.2,default:AppleClang-21.0.0.21000101,1: float,TO_CHAR,1,nan,-nan(ind),1,nan(snan),-nan(snan),1,inf,-inf
 macos-26:macOS-26.7.2,default:AppleClang-21.0.0.21000101,2: double,STRINGSTREAM,1,nan,nan,1,nan,nan,1,inf,-inf
@@ -35,12 +29,6 @@ macos-26:macOS-26.7.2,g++-13:GNU-13.4.0,2: double,STRINGSTREAM,1,nan,nan,1,nan,n
 macos-26:macOS-26.7.2,g++-13:GNU-13.4.0,2: double,TO_CHAR,1,nan,-nan,1,nan,-nan,1,inf,-inf
 macos-26:macOS-26.7.2,g++-13:GNU-13.4.0,3: long double,STRINGSTREAM,1,nan,nan,1,nan,nan,1,inf,-inf
 macos-26:macOS-26.7.2,g++-13:GNU-13.4.0,3: long double,TO_CHAR,1,nan,-nan,1,nan,-nan,1,inf,-inf
-macos-26:macOS-26.7.2,g++-14:GNU-14.4.0,1: float,STRINGSTREAM,1,nan,nan,1,nan,nan,1,inf,-inf
-macos-26:macOS-26.7.2,g++-14:GNU-14.4.0,1: float,TO_CHAR,1,nan,-nan,1,nan,-nan,1,inf,-inf
-macos-26:macOS-26.7.2,g++-14:GNU-14.4.0,2: double,STRINGSTREAM,1,nan,nan,1,nan,nan,1,inf,-inf
-macos-26:macOS-26.7.2,g++-14:GNU-14.4.0,2: double,TO_CHAR,1,nan,-nan,1,nan,-nan,1,inf,-inf
-macos-26:macOS-26.7.2,g++-14:GNU-14.4.0,3: long double,STRINGSTREAM,1,nan,nan,1,nan,nan,1,inf,-inf
-macos-26:macOS-26.7.2,g++-14:GNU-14.4.0,3: long double,TO_CHAR,1,nan,-nan,1,nan,-nan,1,inf,-inf
 macos-26:macOS-26.7.2,g++-15:GNU-15.3.0,1: float,STRINGSTREAM,1,nan,nan,1,nan,nan,1,inf,-inf
 macos-26:macOS-26.7.2,g++-15:GNU-15.3.0,1: float,TO_CHAR,1,nan,-nan,1,nan,-nan,1,inf,-inf
 macos-26:macOS-26.7.2,g++-15:GNU-15.3.0,2: double,STRINGSTREAM,1,nan,nan,1,nan,nan,1,inf,-inf
