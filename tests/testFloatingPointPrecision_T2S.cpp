@@ -96,40 +96,61 @@ int main()
      */
     const float f_8589973000 = 8589973000.0F;
     assert(f_8589973000 == 8589973504.0F);  // float saves a distorted value as its std::numeric_limits<T>::max_digits10 = 9
-    conversionFP_Precision_T2S<float>      (f_8589973000 , "8589973504",  __FILE__, __LINE__);
+    conversionFP_Precision_T2S<float>      (8589973000.0F , "8589973504",  __FILE__, __LINE__);
     conversionFP_Precision_T2S<double>     (8589973000.0 , "8589973000",  __FILE__, __LINE__);
     conversionFP_Precision_T2S<long double>(8589973000.0L, "8589973000",  __FILE__, __LINE__);
 
     const float f_8_589973e9F = 8.589973e9F;
     assert(f_8_589973e9F == 8589973504.0F);  // float saves a distorted value as its std::numeric_limits<T>::max_digits10 = 9
-    conversionFP_Precision_T2S<float>      (f_8_589973e9F, "8.5899735e9",  __FILE__, __LINE__);
-    conversionFP_Precision_T2S<double>     (8.589973e9   , "8.589973e9",  __FILE__, __LINE__);
-    conversionFP_Precision_T2S<long double>(8.589973e9L  , "8.589973e9",  __FILE__, __LINE__);
+    conversionFP_Precision_T2S<float>      (8.589973e9F, "8.5899735e9",  __FILE__, __LINE__);
+    conversionFP_Precision_T2S<double>     (8.589973e9 , "8.589973e9",  __FILE__, __LINE__);
+    conversionFP_Precision_T2S<long double>(8.589973e9L, "8.589973e9",  __FILE__, __LINE__);
 
     const float f_n8_589973e9F = -8.589973e9F;
     assert(f_n8_589973e9F == -8589973504.0F);  // float saves a distorted value as its std::numeric_limits<T>::max_digits10 = 9
-    conversionFP_Precision_T2S<float>      (f_n8_589973e9F, "-8.5899735e9",  __FILE__, __LINE__);
-    conversionFP_Precision_T2S<double>     (-8.589973e9   , "-8.589973e9",  __FILE__, __LINE__);
-    conversionFP_Precision_T2S<long double>(-8.589973e9L  , "-8.589973e9",  __FILE__, __LINE__);
+    conversionFP_Precision_T2S<float>      (-8.589973e9F, "-8.5899735e9",  __FILE__, __LINE__);
+    conversionFP_Precision_T2S<double>     (-8.589973e9 , "-8.589973e9",  __FILE__, __LINE__);
+    conversionFP_Precision_T2S<long double>(-8.589973e9L, "-8.589973e9",  __FILE__, __LINE__);
 
+    // float.precision = 9
     const float f_1_123456789 = 1.123456789F;
     assert(f_1_123456789 == 1.12345684F);
-    conversionFP_Precision_T2S<float>      (f_1_123456789, "1.12345684",  __FILE__, __LINE__);
+    conversionFP_Precision_T2S<float>      (1.123456789F, "1.12345684",  __FILE__, __LINE__);
+    // double.precision = 17
     conversionFP_Precision_T2S<double>     (2.1234567890123456789012345 , "2.1234567890123456789012345",  __FILE__, __LINE__);
-    const long double ld_3_12345678901234567890123456789 = 3.12345678901234567890123456789L;
-    std::string str_3_12345678901234567890123456789{"3.123456789012345678901234567890123456789"};
+    // long_double.precision = 17 / 21 / 36
+    const long double ld_3_39digits = 3.123456789012345678901234567890123456789L;
+          std::string str_3_xxdigits{"3.123456789012345678901234567890123456789"};
     if constexpr (std::numeric_limits<long double>::max_digits10 == 21)
     {
-      assert(ld_3_12345678901234567890123456789 == 3.12345678901234567889L);
-      str_3_12345678901234567890123456789 = "3.12345678901234567889";
+      assert(ld_3_39digits == 3.12345678901234567889L);
+      str_3_xxdigits = "3.12345678901234567889";
+    } else if constexpr (std::numeric_limits<long double>::max_digits10 == 36) {
+      assert(ld_3_39digits == 3.12345678901234567890123456788999983L);
+      str_3_xxdigits = "3.12345678901234567890123456788999983";
     } else {
-      assert(ld_3_12345678901234567890123456789 == 3.12345678901234567890123456789L);
+      assert(ld_3_39digits == 3.123456789012345678901234567890123456789L);
     }
-    conversionFP_Precision_T2S<long double>(ld_3_12345678901234567890123456789, str_3_12345678901234567890123456789,  __FILE__, __LINE__);
+    conversionFP_Precision_T2S<long double>
+        (3.123456789012345678901234567890123456789L,
+         str_3_xxdigits,  __FILE__, __LINE__);
 
     //conversionFP_Precision_T2S<float>      (9007199254740993.0F, "9007199254740993",  __FILE__, __LINE__);
+    const double d_900719925474099x = 9007199254740993.0;
+    assert(d_900719925474099x == 9007199254740992.0L);
     conversionFP_Precision_T2S<double>     (9007199254740993.0 , "9007199254740992",  __FILE__, __LINE__);
-    conversionFP_Precision_T2S<long double>(9007199254740993.0L, "9007199254740993",  __FILE__, __LINE__);
+    const long double ld_900719925474099x = 9007199254740993.0L;
+    std::string str_900719925474099x{"9007199254740993"};
+    std::cout << "long double : 9007199254740993 -> precison/max_digits10 = "
+              << std::numeric_limits<long double>::max_digits10 << std::endl;
+    if constexpr (std::numeric_limits<long double>::max_digits10 < 21)
+    {
+      assert(ld_900719925474099x == 9007199254740992.0L);
+      str_900719925474099x = "9007199254740992";
+    }
+    conversionFP_Precision_T2S<long double>
+        (9007199254740993.0L,
+         str_900719925474099x,  __FILE__, __LINE__);
 
   } catch (const std::exception& ex) {
     std::cout << "Test Failed : err-msg : " << ex.what() << std::endl;

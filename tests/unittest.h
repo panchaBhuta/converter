@@ -195,21 +195,9 @@ namespace unittest
   template<typename T>
   concept c_floating_point = std::is_floating_point_v<T>;
 
-  template<typename T>
-  constexpr int getBTD()  // BTD -> base-10 digits
-  {
-    if constexpr (std::is_floating_point_v<T>)
-#ifndef BUILD_ENV_MSYS2_GNU
-      return std::numeric_limits<T>::digits10;
-#else
-      return std::numeric_limits<T>::digits10 -3;
-#endif
-
-    return -1;
-  }
-
   template<c_floating_point T>
-  inline bool compareEqual(T pTest, T pRef, int btd = std::numeric_limits<T>::digits10)
+  inline bool compareEqual(T pTest, T pRef,
+                           int precision = std::numeric_limits<T>::max_digits10)
   {
     /*
         Previously, the logic of this function has been commented out.
@@ -264,7 +252,7 @@ namespace unittest
     if( ulpRatio <= 1.5L )
       return true;
 
-    const t_ldb normalizedDiff =  std::pow(t_ldb(10.0L), t_ldb(btd)) * std::fabs(diffAB)
+    const t_ldb normalizedDiff =  std::pow(t_ldb(10.0L), t_ldb(precision)) * std::fabs(diffAB)
                                  / (t_ldb(pRef) + diffAB/(2.0L)); // (pTest + pRef)/2
     std::cout << "FLOATING POINT : normalizedDiff{" << normalizedDiff << "} <= 1.0L ? "
               << std::boolalpha << bool(normalizedDiff <= 1.0L) << std::noboolalpha << std::endl;
@@ -274,9 +262,9 @@ namespace unittest
   template<typename T>
   inline void ExpectEqualFun(T pTest, T pRef, const std::string& testName,
                              const std::string& refName, const std::string& filePath, int lineNo,
-                             int btd = getBTD<T>())
+                             int precision = std::numeric_limits<T>::max_digits10)
   {
-    if (!compareEqual<T>(pTest, pRef, btd))
+    if (!compareEqual<T>(pTest, pRef, precision))
     {
       std::stringstream ss;
       ss << std::setprecision(std::numeric_limits<long double>::digits10 + 1);
@@ -284,6 +272,7 @@ namespace unittest
       ss << " ExpectEqual failed: " << testName << " != " << refName << std::endl;
       ss << testName << " = '" << SScompatible<T>::getVal(pTest) << "'" << std::endl;
       ss << refName << " = '"  << SScompatible<T>::getVal(pRef)  << "'" << std::endl;
+      ss << "precision = '"  << precision  << "'" << std::endl;
 
       throw std::runtime_error(ss.str());
     }
