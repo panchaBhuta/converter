@@ -121,11 +121,11 @@ int main()
     // long_double.precision = 17 / 21 / 36
     const long double ld_3_39digits = 3.123456789012345678901234567890123456789L;
           std::string str_3_xxdigits{"3.123456789012345678901234567890123456789"};
-    if constexpr (std::numeric_limits<long double>::max_digits10 == 21)
+    if constexpr (precision_T2Str<long double>() == 21)
     {
       //assert(ld_3_39digits == 3.12345678901234567889L);
       str_3_xxdigits = "3.12345678901234567889";
-    } else if constexpr (std::numeric_limits<long double>::max_digits10 == 36) {
+    } else if constexpr (precision_T2Str<long double>() == 36) {
       //assert(ld_3_39digits == 3.12345678901234567890123456788999983L);
       str_3_xxdigits = "3.12345678901234567890123456788999983";
     } else {
@@ -143,8 +143,8 @@ int main()
     std::string str_900719925474099x{"9007199254740993"};
     std::cout << "long double : 9007199254740993 -> " << ld_900719925474099x
               << " : precison/max_digits10 = "
-              << std::numeric_limits<long double>::max_digits10 << std::endl;
-    if constexpr (std::numeric_limits<long double>::max_digits10 < 21)
+              << precision_T2Str<long double>() << std::endl;
+    if constexpr (precision_T2Str<long double>() < 21)
     {
       //assert(ld_900719925474099x == 9007199254740992.0L);
       str_900719925474099x = "9007199254740992";

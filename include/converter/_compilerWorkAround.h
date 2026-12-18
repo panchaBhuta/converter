@@ -178,4 +178,102 @@ namespace converter
 
 
 
+/*
+C++ std::numeric_limits<T>::digits10 vs std::numeric_limits<T>::max_digits10
+=============================================================================
+
+Summary
+-------
+digits10 is the number of decimal digits guaranteed to survive a text-to-binary-to-text round-trip without change,
+while max_digits10 is the number of decimal digits required to guarantee a binary-to-text-to-binary round-trip without losing precision.
+
+
+Core Comparison
+---------------
+Feature                  | std::numeric_limits<T>::digits10          | std::numeric_limits<T>::max_digits10
+=========================|===========================================|===============================================
+Direction                | Decimal -> Binary T -> Decimal            | Binary T -> Decimal -> Binary T
+-------------------------|-------------------------------------------|-----------------------------------------------
+What it measures         | Guaranteed decimal precision stored in T. | Decimal digits needed to uniquely identify
+                         |                                           | every bit pattern of T.
+-------------------------|-------------------------------------------|-----------------------------------------------
+Primary Use Case         | Validating user input or knowing how many | Serializing floating-point values (e.g., JSON,
+                         | decimal digits T can reliably hold.       | CSV, std::to_chars, std::setprecision) so they
+                         |                                           | parse back to the exact same bits.
+-------------------------|-------------------------------------------|-----------------------------------------------
+Formula (Binary FP)      | floor((p - 1) * log10(2))                 | ceil(p * log10(2) + 1)
+-------------------------|-------------------------------------------|-----------------------------------------------
+Integer Types            | Number of base-10 digits representable    | Not meaningful for integers (defined as 0 in
+                         | without overflow (e.g., 9 for 32-bit int).| the standard).
+-------------------------|-------------------------------------------|-----------------------------------------------
+
+(Note: p is the number of significand bits, std::numeric_limits<T>::digits.)
+
+
+Typical IEEE-754 Values
+-----------------------
+Type T                            | digits (bits) | digits10 | max_digits10
+----------------------------------|---------------|----------|-------------
+float (32-bit)                    | 24            | 6        | 9
+double (64-bit)                   | 53            | 15       | 17
+long double (80-bit extended)     | 64            | 18       | 21
+long double (128-bit quad)        | 113           | 33       | 36
+
+
+Why They Differ (Example with float)
+------------------------------------
+* digits10 = 6:
+  Any 6-digit decimal number (like 123456.0f) converted to a float and printed back to 6 significant digits will stay 123456.
+  A 7-digit number (like 12345678.0f) might round to 12345680, losing the last digit.
+
+* max_digits10 = 9:
+  Adjacent float bit patterns near the upper end of a power-of-two range can differ by very small decimal amounts.
+  You need up to 9 significant decimal digits to ensure that every distinct float value maps to a unique decimal string,
+  allowing std::from_chars or std::stof to reconstruct the exact original float.
+
+
+  Refer doc/github/runnerResults/consolidateDiagnosticFP-LIMITS.csv
+  for Ubuntu-ARM : for type 'long double' , the following is observed
+     std::numeric_limits<T>::digits        = 113
+     std::numeric_limits<T>::digits10      = 33
+     std::numeric_limits<T>::max_digits10  = 36
+  this is wrong, the actual values should be
+     std::numeric_limits<T>::digits        = 64
+     std::numeric_limits<T>::digits10      = 18
+     std::numeric_limits<T>::max_digits10  = 21
+
+  the below two functions are workaround for digits10 and max_digits10
+
+  template <std::floating_point T>
+  constexpr int precision_Str2T();
+
+  template <std::floating_point T>
+  constexpr int precision_T2Str();
+*/
+
+  template <std::floating_point T>
+  constexpr int precision_Str2T()
+  {
+#if defined(__linux__) && (defined(__aarch64__) || defined(__arm__))
+    // Running on Linux ARM (64-bit or 32-bit)
+    if constexpr ( std::is_same_v<T, long double> )
+      return 18;  // refer doc/github/runnerResults/consolidateDiagnosticFP-LIMITS.csv
+#endif
+    return std::numeric_limits<T>::digits10;
+  }
+
+  template <std::floating_point T>
+  constexpr int precision_T2Str()
+  {
+#if defined(__linux__) && (defined(__aarch64__) || defined(__arm__))
+    // Running on Linux ARM (64-bit or 32-bit)
+    if constexpr ( std::is_same_v<T, long double> )
+      return 21;  // refer doc/github/runnerResults/consolidateDiagnosticFP-LIMITS.csv
+#endif
+    return std::numeric_limits<T>::max_digits10;
+  }
+
+
+
+
 } // namespace converter

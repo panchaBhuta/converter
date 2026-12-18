@@ -276,7 +276,7 @@ template <c_floating_point T>
 std::string floatingPointToRoundTripString(const T value)
 {
     std::ostringstream oss;
-    oss << std::setprecision(std::numeric_limits<T>::max_digits10)
+    oss << std::setprecision(precision_T2Str<T>())
         << value;
 
     return oss.str();

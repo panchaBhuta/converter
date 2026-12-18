@@ -27,6 +27,7 @@
 #include <cstddef>
 
 #include <converter/_common.h>
+#include <converter/_compilerWorkAround.h>
 #include <specializedTypes/CompTimeStr.h>
 
 namespace converter
@@ -350,7 +351,7 @@ namespace converter
   {
     using type = int;
 
-    constexpr static int charArraySize = std::numeric_limits<T>::digits10 + 10;
+    constexpr static int charArraySize = precision_T2Str<T>() + 10;
 
     // base 10 is the default for std::to_chars for integral types,
     // but providing this function for consistency and future extensibility
@@ -362,15 +363,15 @@ namespace converter
   {
     using type = Format_ToChars<T>;
 
-    constexpr static int charArraySize = std::numeric_limits<T>::max_digits10 + 10;
+    constexpr static int charArraySize = precision_T2Str<T>() + 10;
 
     const std::chars_format format;    // = std::chars_format::general,
-    const               int precision; // = std::numeric_limits<T>::max_digits10
+    const               int precision; // = precision_T2Str<T>()
     const              bool isDefault;
 
     constexpr Format_ToChars()
       : format(std::chars_format::general),
-        precision(std::numeric_limits<T>::max_digits10),
+        precision(precision_T2Str<T>()),
         isDefault(true)
     {}
 
@@ -388,7 +389,7 @@ namespace converter
         requires ( !std::is_same_v<T, OT> )
     Format_ToChars(const Format_StringStream<OT>& other)
         : format(other.format),
-          precision(std::numeric_limits<OT>::max_digits10),
+          precision(precision_T2Str<T>()),
           isDefault(other.isDefault)
     {}
 
@@ -473,9 +474,13 @@ namespace converter
     std::ostringstream oss;
     if constexpr (c_floating_point<T>)
     {
-      oss.precision(std::numeric_limits<T>::max_digits10);
+      oss.precision(precision_T2Str<T>());
     }
     oss << val;
+    if constexpr (c_floating_point<T>)
+    {
+      oss << "#{precision:" << precision_T2Str<T>() <<"}";
+    }
     return oss.str();
   }
 
@@ -590,7 +595,7 @@ namespace converter
       CONVERTER_DEBUG_LOG("trace :: return_type ConvertFromVal< T = [" << specializedTypes::get_name<T>() << "], Tn2StrConversionProcess::STRINGSTREAM >::ToStr('" << debugT2S(val) << "')");
 
       std::ostringstream oss;
-      oss.precision(std::numeric_limits<T>::max_digits10);
+      oss.precision(precision_T2Str<T>());
       return _ToStr(val, oss);
     }
 
