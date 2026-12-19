@@ -595,7 +595,10 @@ namespace converter
       CONVERTER_DEBUG_LOG("trace :: return_type ConvertFromVal< T = [" << specializedTypes::get_name<T>() << "], Tn2StrConversionProcess::STRINGSTREAM >::ToStr('" << debugT2S(val) << "')");
 
       std::ostringstream oss;
-      oss.precision(precision_T2Str<T>());
+      if constexpr ( std::is_integral_v<T> || std::is_floating_point_v<T> )
+      {
+        oss.precision(precision_T2Str<T>());
+      }
       return _ToStr(val, oss);
     }
 

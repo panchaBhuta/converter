@@ -6,6 +6,7 @@
 #include <algorithm>
 
 
+#include <converter/_compilerWorkAround.h>
 
 #include "unittest.h"
 
@@ -59,30 +60,30 @@ namespace unittest
               const std::string& strRoundtripActual,
               const std::string& strRoundtripExpected,
               const std::string& filePath, int lineNo,
-              int decimalPrecision = std::numeric_limits<T>::digits10,
+              int decimalPrecision = converter::precision_Str2T<T>(),
               char decimalSeperator = '.', char currencySeperator = '_',
               bool stringent_check = true)
   {
     EndFunction endFunction(testID);
 
     std::cout.setf(std::ios::left, std::ios::adjustfield);
-    std::cout << std::setprecision(30); //decimalPrecision + 20);
+    std::cout << std::setprecision(decimalPrecision);
 
     std::cout << "#############  testID = " << testID << std::endl;
-    std::cout << "decimalPrecision = " << decimalPrecision << " ?==? std::numeric_limits<"
-              << getTypeName<T>() << ">::digits10 = " << std::numeric_limits<T>::digits10 << " :: "
-              << (decimalPrecision==std::numeric_limits<T>::digits10 ? " (matches)" : " (WARNING ::: does not match)") << std::endl;
+    std::cout << "decimalPrecision = " << decimalPrecision << " ?==? converter::precision_Str2T<"
+              << getTypeName<T>() << ">() = " << converter::precision_Str2T<T>() << " :: "
+              << (decimalPrecision==converter::precision_Str2T<T>() ? " (matches)" : " (WARNING ::: does not match)") << std::endl;
     std::cout << "          strInput = ";
-    std::cout.width(33);
+    std::cout.width(40);
     std::cout << strInput << std::endl;
     std::cout << "        valStrConv = ";
-    std::cout.width(33);
+    std::cout.width(40);
     std::cout << valStrConv <<         " :          valExpected = " << valExpected << std::endl;
     unittest::ExpectEqualFun<T>(valExpected, valStrConv, "valExpected", "valStrConv", filePath, lineNo);
 
     std::cout << "strRoundtripActual = ";
   //std::cout << "strCellStoreActual = ";
-    std::cout.width(33);
+    std::cout.width(40);
     std::cout << strRoundtripActual << " : strRoundtripExpected = " << strRoundtripExpected << std::endl;
 
     if(!stringent_check)
@@ -185,11 +186,12 @@ namespace unittest
         return;
       }
 
-      std::ostringstream ossConv;
-      ossConv << std::setprecision(30); //std::numeric_limits<T>::digits10 + 20);
-      ossConv << valStrConv;
 
       std::cout << testID << "####### WARNING :: roundtrip conversion value does not match for type=" << getTypeName<T>() << " ..." << std::endl;
+
+      //std::ostringstream ossConv;
+      //ossConv << std::setprecision(converter::precision_Str2T<T>());
+      //ossConv << valStrConv;
       //std::cout << "      input-text{" << strRoundtripExpected      << "} -> valStrConv{" << ossConv.str() << "}" << std::endl;
       //std::cout << "         valStrConv{" << ossConv.str() << "} -> roundtrip-text{" << strRoundtripActual << "}" << std::endl;
       //std::cout << "      input-text{" << strRoundtripExpected << "} != roundtrip-text{" << strRoundtripActual << "}" << std::endl;
@@ -209,7 +211,7 @@ namespace unittest
               //const std::string& strRoundtripActual,
               const std::string& strRoundtripExpected,
               const std::string& filePath, int lineNo,
-              int decimalPrecision = std::numeric_limits<T>::digits10,
+              int decimalPrecision = converter::precision_Str2T<T>(),
               char decimalSeperator = '.', char currencySeperator = '_',
               bool stringent_check = true)
   {

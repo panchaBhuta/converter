@@ -251,26 +251,30 @@ Why They Differ (Example with float)
   constexpr int precision_T2Str();
 */
 
-  template <std::floating_point T>
-  constexpr int precision_Str2T()
+  template<typename T>
+    requires std::integral<T> || std::floating_point<T>
+  constexpr size_t precision_Str2T()
   {
 #if defined(__linux__) && (defined(__aarch64__) || defined(__arm__))
     // Running on Linux ARM (64-bit or 32-bit)
-    if constexpr ( std::is_same_v<T, long double> )
+    if constexpr ( std::is_same_v<T, long double> &&
+                   std::numeric_limits<T>::digits10 == 33 )
       return 18;  // refer doc/github/runnerResults/consolidateDiagnosticFP-LIMITS.csv
 #endif
-    return std::numeric_limits<T>::digits10;
+    return size_t(std::numeric_limits<T>::digits10);
   }
 
-  template <std::floating_point T>
-  constexpr int precision_T2Str()
+  template<typename T>
+    requires std::integral<T> || std::floating_point<T>
+  constexpr size_t precision_T2Str()
   {
 #if defined(__linux__) && (defined(__aarch64__) || defined(__arm__))
     // Running on Linux ARM (64-bit or 32-bit)
-    if constexpr ( std::is_same_v<T, long double> )
+    if constexpr ( std::is_same_v<T, long double> &&
+                   std::numeric_limits<T>::max_digits10 == 36 )
       return 21;  // refer doc/github/runnerResults/consolidateDiagnosticFP-LIMITS.csv
 #endif
-    return std::numeric_limits<T>::max_digits10;
+    return size_t(std::numeric_limits<T>::max_digits10);
   }
 
 

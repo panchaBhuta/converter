@@ -10,11 +10,14 @@
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
-
 #include <typeinfo>
 
 
+
+#include <converter/_compilerWorkAround.h>
+
 #include "unittest.h"
+
 
 #define ExpectT2SEqivalance(t, a, b) ExpectT2SEqivalanceFun<t>(a, b, #a, #b, filePath, lineNo)
 
@@ -51,10 +54,14 @@ namespace unittest
     }
 
     std::stringstream ss;
-    ss << std::setprecision(std::numeric_limits<T>::digits10 + 1);
+    ss << std::setprecision(converter::precision_T2Str<T>());
     ss << "numericCompareT2Sresult<" << specializedTypes::get_name<T>() << ">(...)\n";
-    ss << "resultValue   = " << resultValue << "\n";
-    ss << "expectedValue = " << expectedValue << "\n";
+    std::cout << "       resultValue = ";
+    std::cout.width(40);
+    ss << resultValue << "\n";
+    std::cout << "     expectedValue = ";
+    std::cout.width(40);
+    ss << expectedValue << "\n";
     std::cout << ss.str();
 
     // Handle NaN.
@@ -69,7 +76,7 @@ namespace unittest
   bool numericCompareT2SresultPrecision(
       const std::string& result,
       const std::string& expected,
-      const size_t precision = std::numeric_limits<T>::max_digits10)
+      const size_t precision = converter::precision_T2Str<T>())
   {
     if (precision == 0 || result.empty() || expected.empty())
       return false;
@@ -131,7 +138,7 @@ namespace unittest
   bool stringCompareT2Sresult(   // ExpectT2SEqivalance
       const std::string& result,
       const std::string& expected,
-      const size_t precision = std::numeric_limits<T>::max_digits10)
+      const size_t precision = converter::precision_T2Str<T>())
   {
     struct Decimal
     {
@@ -351,16 +358,16 @@ namespace unittest
   }
 
 
-  template<typename T>
+  template<std::floating_point T>
   inline void ExpectT2SEqivalanceFun(const std::string& pTest, const std::string& pRef,
                                      const std::string& testName, const std::string& refName,
                                      const std::string& filePath, int lineNo,
-                                     size_t precision = std::numeric_limits<T>::max_digits10)
+                                     size_t precision = converter::precision_T2Str<T>())
   {
     if (! stringCompareT2Sresult<T>(pTest, pRef, precision))
     {
       std::stringstream ss;
-      ss << std::setprecision(std::numeric_limits<long double>::digits10 + 1);
+      ss << std::setprecision(precision);
       ss << detail::FileName(filePath) << ":" << std::to_string(lineNo);
       ss << " ExpectT2SEqivalanceFun: stringCompareT2Sresult mismatch: " << testName << " != " << refName << std::endl;
       ss << testName << " = '" << pTest << "'" << std::endl;
