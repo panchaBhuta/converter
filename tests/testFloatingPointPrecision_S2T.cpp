@@ -165,7 +165,7 @@ int main()
       //assert(ld_3_xxdigits == 3.12345678901234567890123456788999983L);
 #if defined(_WIN32) && defined(__GNUC__) && !defined(__clang__)
       // Compiling for Windows using G++ (e.g., MinGW-w64)
-      ld_3_xxdigits = 3.123456789012345691;
+      ld_3_xxdigits = 3.123456789012345691L;
 #endif
     } else {
       //assert(ld_3_xxdigits == 3.123456789012345678901234567890123456789L);

@@ -256,23 +256,23 @@ namespace unittest
                                  / (t_ldb(pRef) + diffAB/(2.0L)); // (pTest + pRef)/2
     std::cout << "FLOATING POINT : normalizedDiff{" << normalizedDiff << "} <= 1.0L ? "
               << std::boolalpha << bool(normalizedDiff <= 1.0L) << std::noboolalpha << std::endl;
+    std::cout << "precision_S2T<long double> = " << std::numeric_limits<t_ldb>::digits10 << std::endl;
+    std::cout << "precision_T2S<long double> = " << std::numeric_limits<t_ldb>::max_digits10 << std::endl;
     return (normalizedDiff <= 1.0L);
   }
 
   template<typename T>
   inline void ExpectEqualFun(T pTest, T pRef, const std::string& testName,
-                             const std::string& refName, const std::string& filePath, int lineNo,
-                             int precision = std::numeric_limits<T>::max_digits10)
+                             const std::string& refName, const std::string& filePath, int lineNo)
   {
-    if (!compareEqual<T>(pTest, pRef, precision))
+    if (!compareEqual<T>(pTest, pRef))
     {
       std::stringstream ss;
-      ss << std::setprecision(std::numeric_limits<long double>::digits10 + 1);
+      ss << std::setprecision(std::numeric_limits<long double>::max_digits10 + 1);
       ss << detail::FileName(filePath) << ":" << std::to_string(lineNo);
       ss << " ExpectEqual failed: " << testName << " != " << refName << std::endl;
       ss << testName << " = '" << SScompatible<T>::getVal(pTest) << "'" << std::endl;
       ss << refName << " = '"  << SScompatible<T>::getVal(pRef)  << "'" << std::endl;
-      ss << "precision = '"  << precision  << "'" << std::endl;
 
       throw std::runtime_error(ss.str());
     }
