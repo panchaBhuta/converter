@@ -229,38 +229,21 @@ Why They Differ (Example with float)
 * max_digits10 = 9:
   Adjacent float bit patterns near the upper end of a power-of-two range can differ by very small decimal amounts.
   You need up to 9 significant decimal digits to ensure that every distinct float value maps to a unique decimal string,
-  allowing std::from_chars or std::stof to reconstruct the exact original float.
-
-
-  Refer doc/github/runnerResults/consolidateDiagnosticFP-LIMITS.csv
-  for Ubuntu-ARM : for type 'long double' , the following is observed
-     std::numeric_limits<T>::digits        = 113
-     std::numeric_limits<T>::digits10      = 33
-     std::numeric_limits<T>::max_digits10  = 36
-  this is wrong, the actual values should be
-     std::numeric_limits<T>::digits        = 64
-     std::numeric_limits<T>::digits10      = 18
-     std::numeric_limits<T>::max_digits10  = 21
-
-  the below two functions are workaround for digits10 and max_digits10
-
-  template <std::floating_point T>
-  constexpr int precision_Str2T();
-
-  template <std::floating_point T>
-  constexpr int precision_T2Str();
+  allowing std::from_chars or std::stof to reconstruct the exact original float
 */
 
   template<typename T>
     requires std::integral<T> || std::floating_point<T>
   constexpr size_t precision_Str2T()
   {
+/*
 #if defined(__linux__) && (defined(__aarch64__) || defined(__arm__))
     // Running on Linux ARM (64-bit or 32-bit)
     if constexpr ( std::is_same_v<T, long double> &&
                    std::numeric_limits<T>::digits10 == 33 )
       return 18;  // refer doc/github/runnerResults/consolidateDiagnosticFP-LIMITS.csv
 #endif
+*/
     return size_t(std::numeric_limits<T>::digits10);
   }
 
@@ -268,12 +251,14 @@ Why They Differ (Example with float)
     requires std::integral<T> || std::floating_point<T>
   constexpr size_t precision_T2Str()
   {
+/*
 #if defined(__linux__) && (defined(__aarch64__) || defined(__arm__))
     // Running on Linux ARM (64-bit or 32-bit)
     if constexpr ( std::is_same_v<T, long double> &&
                    std::numeric_limits<T>::max_digits10 == 36 )
       return 21;  // refer doc/github/runnerResults/consolidateDiagnosticFP-LIMITS.csv
 #endif
+*/
     return size_t(std::numeric_limits<T>::max_digits10);
   }
 
