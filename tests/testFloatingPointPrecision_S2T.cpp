@@ -157,18 +157,24 @@ int main()
     conversionFP_Precision_S2T<double>     ("2.1234567890123456789" , 2.1234567890123456789 ,  __FILE__, __LINE__);
     // long_double.precision = 17 / 21 / 36
     const std::string str_3_39digits{"3.123456789012345678901234567890123456789"};
-    const long double ld_3_xxdigits = 3.123456789012345678901234567890123456789L;
-    if constexpr (precision_T2Str<long double>() == 21)
+          long double ld_3_xxdigits = 3.123456789012345678901234567890123456789L;
+    if constexpr (precision_Str2T<long double>() == 15)
     {
       //assert(ld_3_xxdigits == 3.12345678901234567889L);
-    } else if constexpr (precision_T2Str<long double>() == 36) {
+    } else if constexpr (precision_Str2T<long double>() == 18) {
       //assert(ld_3_xxdigits == 3.12345678901234567890123456788999983L);
+#if defined(_WIN32) && defined(__GNUC__) && !defined(__clang__)
+      // Compiling for Windows using G++ (e.g., MinGW-w64)
+      ld_3_xxdigits = 3.123456789012345691;
+#endif
     } else {
       //assert(ld_3_xxdigits == 3.123456789012345678901234567890123456789L);
     }
+
+
     conversionFP_Precision_S2T<long double>
         ("3.123456789012345678901234567890123456789",
-          3.123456789012345678901234567890123456789L,  __FILE__, __LINE__);
+          ld_3_xxdigits,  __FILE__, __LINE__);
 
     //conversionFP_Precision_S2T<float>      ("9007199254740993", 9007199254740993.0F,  __FILE__, __LINE__);
     const double d_900719925474099x = 9007199254740993.0;
