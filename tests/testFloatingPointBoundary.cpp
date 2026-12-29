@@ -333,7 +333,8 @@ void test_S2T_LargestPositiveSubnormalFloatingPointBoundry(
 template <c_floating_point T, size_t IDX_CONV_PROCESS, typename V>
       requires ( std::is_same_v<V, T> || std::is_same_v<V, variantReturnType<T>> )
 void conversionFP_T2S_iC(const V& val, const std::string& expStr,
-                         const std::string& filePath, int lineNo)
+                         const std::string& filePath, int lineNo,
+                         size_t precision = converter::precision_T2Str<T>())
 {
   constexpr Tn2StrConversionProcess CONV_PROCESS =
         DefaultTn2Str<T>::validConversionProcesses()[IDX_CONV_PROCESS];
@@ -350,12 +351,12 @@ void conversionFP_T2S_iC(const V& val, const std::string& expStr,
       << '\n';
 
   //unittest::ExpectEqual2(std::string, valConStr, expStr);
-  unittest::ExpectT2SEqivalance(T, valConStr, expStr);
+  unittest::ExpectT2SEqivalance2(T, valConStr, expStr, precision);
   
 
   if constexpr ( (IDX_CONV_PROCESS+1) < DefaultTn2Str<T>::validConversionProcesses().size() )
   {
-    conversionFP_T2S_iC  <T, (IDX_CONV_PROCESS+1), V >(val, expStr, filePath, lineNo);
+    conversionFP_T2S_iC  <T, (IDX_CONV_PROCESS+1), V >(val, expStr, filePath, lineNo, precision);
   }
 }
 
@@ -363,17 +364,19 @@ void conversionFP_T2S_iC(const V& val, const std::string& expStr,
 template <c_floating_point T, typename V = T>
       requires ( std::is_same_v<V, T> || std::is_same_v<V, variantReturnType<T>> )
 void conversionFP_BoundaryCheck_T2S(const V& val, const std::string& expStr,
-                                    const std::string& filePath, int lineNo)
+                                    const std::string& filePath, int lineNo,
+                                    size_t precision = converter::precision_T2Str<T>() )
 {
   std::cout << "T2S : CONV_PROCESS for type [" << specializedTypes::get_name<T>() << "] : ";
   for(size_t i = 0; i < DefaultTn2Str<T>::validConversionProcesses().size() ; ++i) std::cout << DefaultTn2Str<T>::validConversionProcesses()[i] << ", ";
   std::cout << std::endl;
-  conversionFP_T2S_iC<T, 0, V >(val, expStr, filePath, lineNo);
+  conversionFP_T2S_iC<T, 0, V >(val, expStr, filePath, lineNo, precision);
 }
 
 template <c_floating_point T >
 void test_T2S_floatingPointBoundry(const T val, std::string expStr,
-                                   const std::string& filePath, int lineNo )
+                                   const std::string& filePath, int lineNo,
+                                   size_t precision = converter::precision_T2Str<T>() )
 {
   if constexpr (std::is_same_v<T, float>)
   {
@@ -387,7 +390,7 @@ void test_T2S_floatingPointBoundry(const T val, std::string expStr,
   }
 
   conversionFP_BoundaryCheck_T2S< T >
-                                (val, expStr, filePath, lineNo);
+                                (val, expStr, filePath, lineNo, precision);
 };
 
 
@@ -545,7 +548,22 @@ int main()
 
     std::cout << std::endl << "testFloatingPointBoundary :: T2S :: std::numeric_limits<T>::max()" << std::endl;
     test_T2S_floatingPointBoundry<float      > (std::numeric_limits<float>::max(),       STRINGIFY(FLT_MAX),   __FILE__, __LINE__ );
-    test_T2S_floatingPointBoundry<double     > (std::numeric_limits<double>::max(),      STRINGIFY(DBL_MAX),   __FILE__, __LINE__ );
+#if defined(_MSC_VER)       && \
+    !defined(__clang__)     && \
+    !defined(__INTEL_COMPILER) && \
+    !defined(__INTEL_LLVM_COMPILER)
+    // Microsoft cl.exe
+    //    std::numeric_limits<double>::max() = '1.7976931348623157e+308'
+    //                    STRINGIFY(DBL_MAX) = '1.7976931348623158e+308'
+    //    precision = '17'
+    //  This compares two different things:
+    //  - The actual value is a native binary floating-point value.
+    //  - The expected string is generated from a decimal macro representation.
+    //  Those are not guaranteed to produce identical strings.
+    test_T2S_floatingPointBoundry<double     > (std::numeric_limits<double>::max(),      "1.7976931348623157e+308",   __FILE__, __LINE__ );
+#else
+    test_T2S_floatingPointBoundry<double     > (std::numeric_limits<double>::max(),      STRINGIFY(DBL_MAX),          __FILE__, __LINE__ );
+#endif
     test_T2S_floatingPointBoundry<long double> (std::numeric_limits<long double>::max(), STRINGIFY(LDBL_MAX),  __FILE__, __LINE__ );
 
     std::cout << std::endl << "testFloatingPointBoundary :: T2S :: std::numeric_limits<T>::denorm_min()" << std::endl;

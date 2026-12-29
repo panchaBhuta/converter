@@ -171,6 +171,36 @@ int main()
       //assert(ld_3_xxdigits == 3.123456789012345678901234567890123456789L);
     }
 
+    {
+      // temporary code : delete later
+      const std::string input =
+          "3.123456789012345678901234567890123456789";
+
+      const long double literal =
+          3.123456789012345691L;
+
+      long double fromCharsValue{};
+      std::from_chars(
+          input.data(),
+          input.data() + input.size(),
+          fromCharsValue
+      );
+
+      const long double s2nValue = std::stold(input);
+
+      long double streamValue{};
+      std::istringstream iss(input);
+      iss >> streamValue;
+
+      std::cout << std::setprecision(
+          std::numeric_limits<long double>::max_digits10
+      );
+
+      std::cout << "Literal      : " << literal << '\n';
+      std::cout << "FROM_CHARS   : " << fromCharsValue << '\n';
+      std::cout << "S2N          : " << s2nValue << '\n';
+      std::cout << "STRINGSTREAM : " << streamValue << '\n';
+    }
 
     conversionFP_Precision_S2T<long double>
         ("3.123456789012345678901234567890123456789",

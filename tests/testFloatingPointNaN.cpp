@@ -407,6 +407,30 @@ int main()
     // no-prefix : establish baseline test
     conversionFP_FailureCheck_S2T<float, 0, 0, 0>      ("123.45", __FILE__, __LINE__, 123.45F);
     conversionFP_FailureCheck_S2T<double, 0, 0, 0>     ("123.45", __FILE__, __LINE__, 123.45);
+    {
+      // temporary code to : remove later
+      const std::string input = "123.45";
+
+      const long double fromChars =
+          ConvertFromStr<long double,
+              Str2TnConversionProcess::FROM_CHARS>::ToVal(input);
+
+      const long double s2n =
+          ConvertFromStr<long double,
+              Str2TnConversionProcess::S2N>::ToVal(input);
+
+      const long double stringstream =
+          ConvertFromStr<long double,
+              Str2TnConversionProcess::STRINGSTREAM>::ToVal(input);
+
+      std::cout << std::setprecision(
+          std::numeric_limits<long double>::max_digits10);
+
+      std::cout << "FROM_CHARS  : " << fromChars << '\n';
+      std::cout << "S2N         : " << s2n << '\n';
+      std::cout << "STRINGSTREAM: " << stringstream << '\n';
+      std::cout << "Reference   : " << 123.45L << '\n';
+    }
     conversionFP_FailureCheck_S2T<long double, 0, 0, 0>("123.45", __FILE__, __LINE__, 123.45L);
 
     // prefix + sign : establish baseline test

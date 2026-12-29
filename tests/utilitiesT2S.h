@@ -20,6 +20,7 @@
 
 
 #define ExpectT2SEqivalance(t, a, b) ExpectT2SEqivalanceFun<t>(a, b, #a, #b, filePath, lineNo)
+#define ExpectT2SEqivalance2(t, a, b, precision) ExpectT2SEqivalanceFun<t>(a, b, #a, #b, filePath, lineNo, precision)
 
 
 
