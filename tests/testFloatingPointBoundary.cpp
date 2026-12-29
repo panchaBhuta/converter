@@ -561,10 +561,11 @@ int main()
     //  - The expected string is generated from a decimal macro representation.
     //  Those are not guaranteed to produce identical strings.
     test_T2S_floatingPointBoundry<double     > (std::numeric_limits<double>::max(),      "1.7976931348623157e+308",   __FILE__, __LINE__ );
+    test_T2S_floatingPointBoundry<long double> (std::numeric_limits<long double>::max(), "1.7976931348623157e+308",   __FILE__, __LINE__ );
 #else
     test_T2S_floatingPointBoundry<double     > (std::numeric_limits<double>::max(),      STRINGIFY(DBL_MAX),          __FILE__, __LINE__ );
-#endif
     test_T2S_floatingPointBoundry<long double> (std::numeric_limits<long double>::max(), STRINGIFY(LDBL_MAX),  __FILE__, __LINE__ );
+#endif
 
     std::cout << std::endl << "testFloatingPointBoundary :: T2S :: std::numeric_limits<T>::denorm_min()" << std::endl;
     test_T2S_floatingPointBoundry<float      > (std::numeric_limits<float>::denorm_min(),       STRINGIFY(FLT_TRUE_MIN),   __FILE__, __LINE__ );

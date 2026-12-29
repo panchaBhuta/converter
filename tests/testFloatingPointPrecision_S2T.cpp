@@ -177,7 +177,7 @@ int main()
           "3.123456789012345678901234567890123456789";
 
       const long double literal =
-          3.123456789012345691L;
+          3.123456789012345678901234567890123456789L;
 
       long double fromCharsValue{};
       std::from_chars(

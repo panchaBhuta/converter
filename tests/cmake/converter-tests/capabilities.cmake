@@ -162,7 +162,8 @@ function(diagnostic_floatType_limits)
 
     file(WRITE "${DIAGNOSTIC_FLOATTYPE_LIMITS_FILE}"
                "#OS,compiler,float-type,sizeof(T),std::numeric_limits<T>::digits,"
-	       "std::numeric_limits<T>::digits10,std::numeric_limits<T>::max_digits10\n")
+	       "std::numeric_limits<T>::digits10,std::numeric_limits<T>::max_digits10,"
+	       "LDBL_MANT_DIG,LDBL_MAX_EXP\n")
 
     get_os_description(OS_DESCRIPTION)
     get_compiler_description(COMPILER_DESCRIPTION)

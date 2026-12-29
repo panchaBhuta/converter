@@ -37,7 +37,10 @@ void diagnostic_S2T_floatingPointLimits(const std::string& fpType)
             // "sizeof(T),std::numeric_limits<T>::digits,std::numeric_limits<T>::digits10,"
             << sizeof(T) << "," << std::numeric_limits<T>::digits << "," << std::numeric_limits<T>::digits10 << ","
             // "std::numeric_limits<T>::max_digits10\n"
-            << std::numeric_limits<T>::max_digits10 << "\n";
+            << std::numeric_limits<T>::max_digits10 << ","
+            // The LDBL_MANT_DIG macro provides an independent cross-check against numeric_limits<long double>::digits
+            << LDBL_MANT_DIG << ","
+            << LDBL_MAX_EXP  << "\n";
 
 };
 
@@ -60,7 +63,7 @@ int main(int argc, char* argv[])
     std::cout
         << "#OS,compiler,float-type,"
         << "sizeof(T),std::numeric_limits<T>::digits,std::numeric_limits<T>::digits10,"
-        << "std::numeric_limits<T>::max_digits10\n";
+        << "std::numeric_limits<T>::max_digits10,LDBL_MANT_DIG,LDBL_MAX_EXP\n";
 */
 
   diagnostic_S2T_floatingPointLimits<float>(STRINGIFY(float));
