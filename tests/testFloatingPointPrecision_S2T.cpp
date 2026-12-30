@@ -166,6 +166,12 @@ int main()
 #if defined(_WIN32) && defined(__GNUC__) && !defined(__clang__)
       // Compiling for Windows using G++ (e.g., MinGW-w64)
       ld_3_xxdigits = 3.123456789012345691L;
+#elif defined(_MSC_VER)        && \
+    !defined(__clang__)        && \
+    !defined(__INTEL_COMPILER) && \
+    !defined(__INTEL_LLVM_COMPILER)
+      // Microsoft cl.exe
+      ld_3_xxdigits = 3.123456789012345678888L;
 #endif
     } else {
       //assert(ld_3_xxdigits == 3.123456789012345678901234567890123456789L);

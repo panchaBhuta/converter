@@ -405,7 +405,7 @@ int main()
     conversionFP_FailureCheck_S2T<long double, 2, 2, 2>("123.45xyz", __FILE__, __LINE__);
 
     // no-prefix : establish baseline test
-    conversionFP_FailureCheck_S2T<float, 0, 0, 0>      ("123.45", __FILE__, __LINE__, 123.45F);
+    conversionFP_FailureCheck_S2T<float,  0, 0, 0>     ("123.45", __FILE__, __LINE__, 123.45F);
     conversionFP_FailureCheck_S2T<double, 0, 0, 0>     ("123.45", __FILE__, __LINE__, 123.45);
     {
       // temporary code to : remove later
@@ -431,7 +431,15 @@ int main()
       std::cout << "STRINGSTREAM: " << stringstream << '\n';
       std::cout << "Reference   : " << 123.45L << '\n';
     }
+#if defined(_MSC_VER)          && \
+    !defined(__clang__)        && \
+    !defined(__INTEL_COMPILER) && \
+    !defined(__INTEL_LLVM_COMPILER)
+    // Microsoft cl.exe
+    conversionFP_FailureCheck_S2T<long double, 0, 0, 0>("123.45", __FILE__, __LINE__, 123.4500000000000028422L);
+#else
     conversionFP_FailureCheck_S2T<long double, 0, 0, 0>("123.45", __FILE__, __LINE__, 123.45L);
+#endif
 
     // prefix + sign : establish baseline test
     conversionFP_FailureCheck_S2T<float, 0, 0, 0>      ("+123.45", __FILE__, __LINE__, 123.45F);

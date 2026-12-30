@@ -580,8 +580,18 @@ int main()
     //      std::numeric_limits<float>::lowest() == -FLT_MAX,
     std::cout << std::endl << "testFloatingPointBoundary :: T2S :: std::numeric_limits<T>::lowest()" << std::endl;
     test_T2S_floatingPointBoundry<float      > (std::numeric_limits<float>::lowest(),       STRINGIFY2(FLT_MAX),   __FILE__, __LINE__ );
+#if defined(_MSC_VER)       && \
+    !defined(__clang__)     && \
+    !defined(__INTEL_COMPILER) && \
+    !defined(__INTEL_LLVM_COMPILER)
+    // Microsoft cl.exe
+    // refer comments in std::numeric_limits<T>::max()
+    test_T2S_floatingPointBoundry<double     > (std::numeric_limits<double>::lowest(),      "-1.7976931348623157e+308",   __FILE__, __LINE__ );
+    test_T2S_floatingPointBoundry<long double> (std::numeric_limits<long double>::lowest(), "-1.7976931348623157e+308",   __FILE__, __LINE__ );
+#else
     test_T2S_floatingPointBoundry<double     > (std::numeric_limits<double>::lowest(),      STRINGIFY2(DBL_MAX),   __FILE__, __LINE__ );
     test_T2S_floatingPointBoundry<long double> (std::numeric_limits<long double>::lowest(), STRINGIFY2(LDBL_MAX),  __FILE__, __LINE__ );
+#endif
 
 
     //      std::numeric_limits<T>::epsilon() / T(2)
