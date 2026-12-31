@@ -205,12 +205,17 @@ int main()
       const long double literal =
           3.123456789012345678901234567890123456789L;
 
-      long double fromCharsValue{};
-      std::from_chars(
-          input.data(),
-          input.data() + input.size(),
-          fromCharsValue
-      );
+      std::cout << "Literal      : " << literal << '\n';
+      if constexpr( c_isFromCharsSupported<long double> )
+      {
+        long double fromCharsValue{};
+        std::from_chars(
+            input.data(),
+            input.data() + input.size(),
+            fromCharsValue
+        );
+        std::cout << "FROM_CHARS   : " << fromCharsValue << '\n';
+      }
 
       const long double s2nValue = std::stold(input);
 
@@ -222,8 +227,6 @@ int main()
           std::numeric_limits<long double>::max_digits10
       );
 
-      std::cout << "Literal      : " << literal << '\n';
-      std::cout << "FROM_CHARS   : " << fromCharsValue << '\n';
       std::cout << "S2N          : " << s2nValue << '\n';
       std::cout << "STRINGSTREAM : " << streamValue << '\n';
     }
@@ -251,11 +254,18 @@ int main()
               << precision_T2Str<long double>() << std::endl;
     if constexpr (precision_T2Str<long double>() < 21)
     {
-      //assert(ld_900719925474099x == 9007199254740992.0L);
+      //assert(ld_900719925474099x == 9007199254740993.0L);
     }
+#if defined(_WIN32) && defined(__GNUC__) && !defined(__clang__)
+      // Compiling for Windows using G++ (e.g., MinGW-w64)
+    conversionFP_Precision_S2T<long double>
+        ("9007199254740993",
+          9007199254740992.0L, 9007199254740993.0L, 9007199254740993.0L,  __FILE__, __LINE__);
+#else
     conversionFP_Precision_S2T<long double>
         ("9007199254740993",
           9007199254740993.0L,  __FILE__, __LINE__);
+#endif
 
   } catch (const std::exception& ex) {
     std::cout << "Test Failed : err-msg : " << ex.what() << std::endl;

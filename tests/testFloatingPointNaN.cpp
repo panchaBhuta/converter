@@ -446,9 +446,13 @@ int main()
       // temporary code to : remove later
       const std::string input = "123.45";
 
-      const long double fromChars =
-          ConvertFromStr<long double,
-              Str2TnConversionProcess::FROM_CHARS>::ToVal(input);
+      if constexpr( c_isFromCharsSupported<long double> )
+      {
+        const long double fromChars =
+            ConvertFromStr<long double,
+                Str2TnConversionProcess::FROM_CHARS>::ToVal(input);
+        std::cout << "FROM_CHARS  : " << fromChars << '\n';
+      }
 
       const long double s2n =
           ConvertFromStr<long double,
@@ -461,7 +465,6 @@ int main()
       std::cout << std::setprecision(
           std::numeric_limits<long double>::max_digits10);
 
-      std::cout << "FROM_CHARS  : " << fromChars << '\n';
       std::cout << "S2N         : " << s2n << '\n';
       std::cout << "STRINGSTREAM: " << stringstream << '\n';
       std::cout << "Reference   : " << 123.45L << '\n';
