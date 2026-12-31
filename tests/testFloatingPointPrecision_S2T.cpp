@@ -65,22 +65,43 @@ void conversionFP_S2T_iE(const std::string& strVal, const T& expVal,
 
 template <c_floating_point T, size_t IDX_S2T_PROCESS>
     requires ( IDX_S2T_PROCESS < DefaultStr2Tn<T>::validConversionProcesses().size() )
-void conversionFP_iS2T(const std::string& strVal, const T& expVal,
+void conversionFP_iS2T(const std::string& strVal,
+                       const T& expVal_fromChars, const T& expVal_S2N, const T& expVal_stringStream,
                        const std::string& filePath, int lineNo)
 {
   constexpr Str2TnConversionProcess S2T_PROCESS =
           DefaultStr2Tn<T>::validConversionProcesses()[IDX_S2T_PROCESS];
 
-  conversionFP_S2T_iE  <T, S2T_PROCESS, 0 >(strVal, expVal, filePath, lineNo);
+  if constexpr ( ! ( S2T_PROCESS == Str2TnConversionProcess::FROM_CHARS ||
+                     S2T_PROCESS == Str2TnConversionProcess::S2N        ||
+                     S2T_PROCESS == Str2TnConversionProcess::STRINGSTREAM
+                   )
+               )
+  {
+    std::cout << "missing unit-test for Str2TnConversionProcess[" << S2T_PROCESS << "]\n";
+    assert(false);
+    //static_assert(always_false<T>::value, "Unsupported ERROR-HANDLER for FP-conversion");
+  }
+
+  const T expVal = (   S2T_PROCESS == Str2TnConversionProcess::FROM_CHARS    ?  expVal_fromChars     :
+                     ( S2T_PROCESS == Str2TnConversionProcess::S2N           ?  expVal_S2N           : expVal_stringStream )
+                   );
+
+  conversionFP_S2T_iE  <T, S2T_PROCESS, 0 >
+                          (strVal, expVal, filePath, lineNo);
 
   if constexpr ( (IDX_S2T_PROCESS+1)  <  DefaultStr2Tn<T>::validConversionProcesses().size() )
   {
-    conversionFP_iS2T  <T, (IDX_S2T_PROCESS+1) >(strVal, expVal, filePath, lineNo);
+    conversionFP_iS2T  <T, (IDX_S2T_PROCESS+1) >
+                         (strVal,
+                          expVal_fromChars, expVal_S2N, expVal_stringStream,
+                          filePath, lineNo);
   }
 }
 
 template <c_floating_point T >
-void conversionFP_Precision_S2T(const std::string& strVal, const T& expVal,
+void conversionFP_Precision_S2T(const std::string& strVal,
+                                const T& expVal_fromChars, const T& expVal_S2N, const T& expVal_stringStream,
                                 const std::string& filePath, int lineNo)
 {
   std::cout << "*****************************************************************  conversionFP_Precision_S2T\n";
@@ -93,7 +114,16 @@ void conversionFP_Precision_S2T(const std::string& strVal, const T& expVal,
 
   std::cout << ".................................................................\n";
 
-  conversionFP_iS2T<T, 0>(strVal, expVal, filePath, lineNo);
+  conversionFP_iS2T<T, 0>(strVal,
+                          expVal_fromChars, expVal_S2N, expVal_stringStream,
+                          filePath, lineNo);
+}
+
+template <c_floating_point T >
+void conversionFP_Precision_S2T(const std::string& strVal, const T& expVal,
+                                const std::string& filePath, int lineNo)
+{
+  conversionFP_Precision_S2T<T>(strVal, expVal, expVal, expVal, filePath, lineNo);
 }
 
 
@@ -163,16 +193,6 @@ int main()
       //assert(ld_3_xxdigits == 3.12345678901234567889L);
     } else if constexpr (precision_Str2T<long double>() == 18) {
       //assert(ld_3_xxdigits == 3.12345678901234567890123456788999983L);
-#if defined(_WIN32) && defined(__GNUC__) && !defined(__clang__)
-      // Compiling for Windows using G++ (e.g., MinGW-w64)
-      ld_3_xxdigits = 3.123456789012345691L;
-#elif defined(_MSC_VER)        && \
-    !defined(__clang__)        && \
-    !defined(__INTEL_COMPILER) && \
-    !defined(__INTEL_LLVM_COMPILER)
-      // Microsoft cl.exe
-      ld_3_xxdigits = 3.123456789012345678888L;
-#endif
     } else {
       //assert(ld_3_xxdigits == 3.123456789012345678901234567890123456789L);
     }
@@ -208,9 +228,16 @@ int main()
       std::cout << "STRINGSTREAM : " << streamValue << '\n';
     }
 
+#if defined(_WIN32) && defined(__GNUC__) && !defined(__clang__)
+      // Compiling for Windows using G++ (e.g., MinGW-w64)
+    conversionFP_Precision_S2T<long double>
+        ("3.123456789012345678901234567890123456789",
+          3.123456789012345691031L, ld_3_xxdigits,  ld_3_xxdigits,  __FILE__, __LINE__);
+#else
     conversionFP_Precision_S2T<long double>
         ("3.123456789012345678901234567890123456789",
           ld_3_xxdigits,  __FILE__, __LINE__);
+#endif
 
     //conversionFP_Precision_S2T<float>      ("9007199254740993", 9007199254740993.0F,  __FILE__, __LINE__);
     const double d_900719925474099x = 9007199254740993.0;

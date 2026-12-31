@@ -116,7 +116,9 @@ template <c_floating_point T, Str2TnConversionProcess CONV_PROCESS, Str2TnErrorH
            size_t FROMCHARS_VARIANTIDX, size_t S2N_VARIANTIDX, size_t STRINGSTREAM_VARIANTIDX >
 inline void conversionFP_S2T_C_E(const std::string& vStr,
                                  const std::string& filePath, int lineNo,
-                                 const T chkVal = std::numeric_limits<T>::quiet_NaN())
+                                 const T chkVal_fromChars,
+                                 const T chkVal_S2N,
+                                 const T chkVal_stringStream)
 {
   constexpr size_t CONV_VARIANTIDX = (   CONV_PROCESS == Str2TnConversionProcess::FROM_CHARS    ?  FROMCHARS_VARIANTIDX     :
                                        ( CONV_PROCESS == Str2TnConversionProcess::S2N           ?  S2N_VARIANTIDX           :
@@ -130,6 +132,10 @@ inline void conversionFP_S2T_C_E(const std::string& vStr,
     assert(false);
     //static_assert(always_false<T>::value, "Unsupported ERROR-HANDLER for FP-conversion");
   }
+
+  const T chkVal = (   CONV_PROCESS == Str2TnConversionProcess::FROM_CHARS    ?  chkVal_fromChars     :
+                     ( CONV_PROCESS == Str2TnConversionProcess::S2N           ?  chkVal_S2N           : chkVal_stringStream )
+                   );
 
   if constexpr (ERR_HANDLER == Str2TnErrorHandler::QUIET_NAN ||
                 ERR_HANDLER == Str2TnErrorHandler::SIGNAL_NAN)
@@ -149,18 +155,24 @@ template <c_floating_point T, Str2TnConversionProcess CONV_PROCESS, size_t IDX_E
     requires ( IDX_ERR_HANDLER  <  DefaultStr2Tn<T>::validErrorHandlers().size() )
 void conversionFP_S2T_iC_iE(const std::string& vStr,
                             const std::string& filePath, int lineNo,
-                            const T chkVal = std::numeric_limits<T>::quiet_NaN())
+                            const T chkVal_fromChars,
+                            const T chkVal_S2N,
+                            const T chkVal_stringStream)
 {
   constexpr Str2TnErrorHandler ERR_HANDLER =
           DefaultStr2Tn<T>::validErrorHandlers()[IDX_ERR_HANDLER];
   conversionFP_S2T_C_E<T,  CONV_PROCESS,  ERR_HANDLER,
-                           FROMCHARS_VARIANTIDX, S2N_VARIANTIDX, STRINGSTREAM_VARIANTIDX >(vStr, filePath, lineNo, chkVal);
+                           FROMCHARS_VARIANTIDX, S2N_VARIANTIDX, STRINGSTREAM_VARIANTIDX >
+      (vStr, filePath, lineNo,
+       chkVal_fromChars, chkVal_S2N, chkVal_stringStream);
 
   if constexpr ( (IDX_ERR_HANDLER+1)  <  DefaultStr2Tn<T>::validErrorHandlers().size() )
   {
     conversionFP_S2T_iC_iE<T,  CONV_PROCESS,
                                (IDX_ERR_HANDLER+1),
-                               FROMCHARS_VARIANTIDX, S2N_VARIANTIDX, STRINGSTREAM_VARIANTIDX >(vStr, filePath, lineNo, chkVal);
+                               FROMCHARS_VARIANTIDX, S2N_VARIANTIDX, STRINGSTREAM_VARIANTIDX >
+      (vStr, filePath, lineNo,
+       chkVal_fromChars, chkVal_S2N, chkVal_stringStream);
   }
 }
 
@@ -169,18 +181,47 @@ template <c_floating_point T, size_t IDX_CONV_PROCESS,
     requires ( IDX_CONV_PROCESS  <  DefaultStr2Tn<T>::validConversionProcesses().size() )
 void conversionFP_S2T_iC(const std::string& vStr,
                          const std::string& filePath, int lineNo,
-                         const T chkVal = std::numeric_limits<T>::quiet_NaN())
+                         const T chkVal_fromChars,
+                         const T chkVal_S2N,
+                         const T chkVal_stringStream)
 {
   constexpr Str2TnConversionProcess CONV_PROCESS =
           DefaultStr2Tn<T>::validConversionProcesses()[IDX_CONV_PROCESS];
   conversionFP_S2T_iC_iE<T, CONV_PROCESS, 0,
-      FROMCHARS_VARIANTIDX, S2N_VARIANTIDX, STRINGSTREAM_VARIANTIDX >(vStr, filePath, lineNo, chkVal);
+      FROMCHARS_VARIANTIDX, S2N_VARIANTIDX, STRINGSTREAM_VARIANTIDX >
+      (vStr, filePath, lineNo,
+       chkVal_fromChars, chkVal_S2N, chkVal_stringStream);
 
   if constexpr ( (IDX_CONV_PROCESS+1)  <  DefaultStr2Tn<T>::validConversionProcesses().size() )
   {
     conversionFP_S2T_iC   <T, (IDX_CONV_PROCESS+1),
-        FROMCHARS_VARIANTIDX, S2N_VARIANTIDX, STRINGSTREAM_VARIANTIDX >(vStr, filePath, lineNo, chkVal);
+        FROMCHARS_VARIANTIDX, S2N_VARIANTIDX, STRINGSTREAM_VARIANTIDX >
+        (vStr, filePath, lineNo,
+         chkVal_fromChars, chkVal_S2N, chkVal_stringStream);
   }
+}
+
+
+template <c_floating_point T,
+          size_t FROMCHARS_VARIANTIDX, size_t S2N_VARIANTIDX, size_t STRINGSTREAM_VARIANTIDX >
+    requires ( STRINGSTREAM_VARIANTIDX == 0 || STRINGSTREAM_VARIANTIDX == 2 )
+void conversionFP_FailureCheck_S2T(const std::string& vStr,
+                                   const std::string& filePath, int lineNo,
+                                   const T chkVal_fromChars,
+                                   const T chkVal_S2N,
+                                   const T chkVal_stringStream)
+{
+  std::cout << std::endl;
+  std::cout << "S2T : CONV_PROCESS for type [" << specializedTypes::get_name<T>() << "] : ";
+  for(size_t i = 0; i < DefaultStr2Tn<T>::validConversionProcesses().size() ; ++i) std::cout << DefaultStr2Tn<T>::validConversionProcesses()[i] << ", ";
+  std::cout << std::endl;
+  std::cout << "S2T : ERR_HANDLER for type [" << specializedTypes::get_name<T>() << "] : ";
+  for(size_t i = 0; i < DefaultStr2Tn<T>::validErrorHandlers().size() ; ++i) std::cout << DefaultStr2Tn<T>::validErrorHandlers()[i] << ", ";
+  std::cout << std::endl;
+  conversionFP_S2T_iC<T, 0,
+      FROMCHARS_VARIANTIDX, S2N_VARIANTIDX, STRINGSTREAM_VARIANTIDX >
+      (vStr, filePath, lineNo,
+       chkVal_fromChars, chkVal_S2N, chkVal_stringStream);
 }
 
 
@@ -191,15 +232,9 @@ void conversionFP_FailureCheck_S2T(const std::string& vStr,
                                    const std::string& filePath, int lineNo,
                                    const T chkVal = std::numeric_limits<T>::quiet_NaN())
 {
-  std::cout << std::endl;
-  std::cout << "S2T : CONV_PROCESS for type [" << specializedTypes::get_name<T>() << "] : ";
-  for(size_t i = 0; i < DefaultStr2Tn<T>::validConversionProcesses().size() ; ++i) std::cout << DefaultStr2Tn<T>::validConversionProcesses()[i] << ", ";
-  std::cout << std::endl;
-  std::cout << "S2T : ERR_HANDLER for type [" << specializedTypes::get_name<T>() << "] : ";
-  for(size_t i = 0; i < DefaultStr2Tn<T>::validErrorHandlers().size() ; ++i) std::cout << DefaultStr2Tn<T>::validErrorHandlers()[i] << ", ";
-  std::cout << std::endl;
-  conversionFP_S2T_iC<T, 0,
-      FROMCHARS_VARIANTIDX, S2N_VARIANTIDX, STRINGSTREAM_VARIANTIDX >(vStr, filePath, lineNo, chkVal);
+  conversionFP_FailureCheck_S2T< T, FROMCHARS_VARIANTIDX, S2N_VARIANTIDX, STRINGSTREAM_VARIANTIDX >
+      (vStr, filePath, lineNo,
+       chkVal, chkVal, chkVal);
 }
 
 
@@ -431,12 +466,9 @@ int main()
       std::cout << "STRINGSTREAM: " << stringstream << '\n';
       std::cout << "Reference   : " << 123.45L << '\n';
     }
-#if defined(_MSC_VER)          && \
-    !defined(__clang__)        && \
-    !defined(__INTEL_COMPILER) && \
-    !defined(__INTEL_LLVM_COMPILER)
-    // Microsoft cl.exe
-    conversionFP_FailureCheck_S2T<long double, 0, 0, 0>("123.45", __FILE__, __LINE__, 123.4500000000000028422L);
+#if defined(_WIN32) && defined(__GNUC__) && !defined(__clang__)
+    // Compiling for Windows using G++ (e.g., MinGW-w64)
+    conversionFP_FailureCheck_S2T<long double, 0, 0, 0>("123.45", __FILE__, __LINE__, 123.4500000000000028422L, 123.45L, 123.45L);
 #else
     conversionFP_FailureCheck_S2T<long double, 0, 0, 0>("123.45", __FILE__, __LINE__, 123.45L);
 #endif
@@ -444,27 +476,52 @@ int main()
     // prefix + sign : establish baseline test
     conversionFP_FailureCheck_S2T<float, 0, 0, 0>      ("+123.45", __FILE__, __LINE__, 123.45F);
     conversionFP_FailureCheck_S2T<double, 0, 0, 0>     ("+123.45", __FILE__, __LINE__, 123.45);
+#if defined(_WIN32) && defined(__GNUC__) && !defined(__clang__)
+    // Compiling for Windows using G++ (e.g., MinGW-w64)
+    conversionFP_FailureCheck_S2T<long double, 0, 0, 0>("+123.45", __FILE__, __LINE__, 123.4500000000000028422L, 123.45L, 123.45L);
+#else
     conversionFP_FailureCheck_S2T<long double, 0, 0, 0>("+123.45", __FILE__, __LINE__, 123.45L);
+#endif
 
     // prefix - sign : establish baseline test
     conversionFP_FailureCheck_S2T<float, 0, 0, 0>      ("-123.45", __FILE__, __LINE__, -123.45F);
     conversionFP_FailureCheck_S2T<double, 0, 0, 0>     ("-123.45", __FILE__, __LINE__, -123.45);
+#if defined(_WIN32) && defined(__GNUC__) && !defined(__clang__)
+    // Compiling for Windows using G++ (e.g., MinGW-w64)
+    conversionFP_FailureCheck_S2T<long double, 0, 0, 0>("-123.45", __FILE__, __LINE__, -123.4500000000000028422L, -123.45L, -123.45L);
+#else
     conversionFP_FailureCheck_S2T<long double, 0, 0, 0>("-123.45", __FILE__, __LINE__, -123.45L);
+#endif
 
     // prefix white space
     conversionFP_FailureCheck_S2T<float, 0, 0, 0>      (" 123.45", __FILE__, __LINE__, 123.45F);
     conversionFP_FailureCheck_S2T<double, 0, 0, 0>     (" 123.45", __FILE__, __LINE__, 123.45);
+#if defined(_WIN32) && defined(__GNUC__) && !defined(__clang__)
+    // Compiling for Windows using G++ (e.g., MinGW-w64)
+    conversionFP_FailureCheck_S2T<long double, 0, 0, 0>(" 123.45", __FILE__, __LINE__, 123.4500000000000028422L, 123.45L, 123.45L);
+#else
     conversionFP_FailureCheck_S2T<long double, 0, 0, 0>(" 123.45", __FILE__, __LINE__, 123.45L);
+#endif
 
     // prefix white space
     conversionFP_FailureCheck_S2T<float, 0, 0, 0>      (" +123.45", __FILE__, __LINE__, 123.45F);
     conversionFP_FailureCheck_S2T<double, 0, 0, 0>     (" +123.45", __FILE__, __LINE__, 123.45);
+#if defined(_WIN32) && defined(__GNUC__) && !defined(__clang__)
+    // Compiling for Windows using G++ (e.g., MinGW-w64)
+    conversionFP_FailureCheck_S2T<long double, 0, 0, 0>(" +123.45", __FILE__, __LINE__, 123.4500000000000028422L, 123.45L, 123.45L);
+#else
     conversionFP_FailureCheck_S2T<long double, 0, 0, 0>(" +123.45", __FILE__, __LINE__, 123.45L);
+#endif
 
     // prefix white space
     conversionFP_FailureCheck_S2T<float, 0, 0, 0>      (" -123.45", __FILE__, __LINE__, -123.45F);
     conversionFP_FailureCheck_S2T<double, 0, 0, 0>     (" -123.45", __FILE__, __LINE__, -123.45);
+#if defined(_WIN32) && defined(__GNUC__) && !defined(__clang__)
+    // Compiling for Windows using G++ (e.g., MinGW-w64)
+    conversionFP_FailureCheck_S2T<long double, 0, 0, 0>(" -123.45", __FILE__, __LINE__, -123.4500000000000028422L, -123.45L, -123.45L);
+#else
     conversionFP_FailureCheck_S2T<long double, 0, 0, 0>(" -123.45", __FILE__, __LINE__, -123.45L);
+#endif
 
     // postfix white space
     conversionFP_FailureCheck_S2T<float, 2, 2, 2>      ("123.45 ", __FILE__, __LINE__);
