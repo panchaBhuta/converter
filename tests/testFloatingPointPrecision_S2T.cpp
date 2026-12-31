@@ -197,40 +197,6 @@ int main()
       //assert(ld_3_xxdigits == 3.123456789012345678901234567890123456789L);
     }
 
-    {
-      // temporary code : delete later
-      const std::string input =
-          "3.123456789012345678901234567890123456789";
-
-      const long double literal =
-          3.123456789012345678901234567890123456789L;
-
-      std::cout << "Literal      : " << literal << '\n';
-      if constexpr( c_isFromCharsSupported<long double> )
-      {
-        long double fromCharsValue{};
-        std::from_chars(
-            input.data(),
-            input.data() + input.size(),
-            fromCharsValue
-        );
-        std::cout << "FROM_CHARS   : " << fromCharsValue << '\n';
-      }
-
-      const long double s2nValue = std::stold(input);
-
-      long double streamValue{};
-      std::istringstream iss(input);
-      iss >> streamValue;
-
-      std::cout << std::setprecision(
-          std::numeric_limits<long double>::max_digits10
-      );
-
-      std::cout << "S2N          : " << s2nValue << '\n';
-      std::cout << "STRINGSTREAM : " << streamValue << '\n';
-    }
-
 #if defined(_WIN32) && defined(__GNUC__) && !defined(__clang__)
       // Compiling for Windows using G++ (e.g., MinGW-w64)
     conversionFP_Precision_S2T<long double>
