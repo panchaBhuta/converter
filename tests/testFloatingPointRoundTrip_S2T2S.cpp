@@ -39,7 +39,7 @@ void testRoundTripS2T2S(const std::string& strOriginal, const T& conVal,
   const std::string strRecovered = ConvertFromVal<T, T2S_PROCESS>::ToStr(conVal);
 
   //unittest::ExpectEqual2(std::string, strRecovered, strOriginal);
-  unittest::ExpectT2SEqivalance(T, strRecovered, strOriginal);
+  unittest::ExpectT2SEqivalance2(T, strRecovered, strOriginal, precision_Str2T<T>());
 }
 
 
